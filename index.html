@@ -23,7 +23,7 @@
   .tab.on{background:var(--teal);border-color:var(--teal);color:#fff}
   h2{margin:0 0 4px;font-size:24px}.sub{color:var(--mut);font-size:12.5px;margin-bottom:16px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
-  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:16px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:16px}
   .kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 20px}
   .kpi span{color:var(--mut);font-size:12.5px}.kpi b{display:block;font-size:24px;margin-top:6px}
   .drop{border:2px dashed #bfd3cf;border-radius:12px;padding:26px;text-align:center;background:#f7fbfa;cursor:pointer}
@@ -52,6 +52,16 @@
   .group h3{margin:0;font-size:17px}.group .head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
   .month{font-size:12px;font-weight:700;color:var(--mut);margin:12px 0 2px;text-transform:capitalize}
   .vid{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+  .tab.on[data-t=Instagram]{background:var(--ig);border-color:var(--ig)}
+  .tab.on[data-t=TikTok]{background:var(--tt);border-color:var(--tt)}
+  .tab.on[data-t=Facebook]{background:var(--fb);border-color:var(--fb)}
+  .stable td{white-space:nowrap}.stable input{width:86px;padding:4px 6px;font-size:13px;text-align:right}
+  .stable input.saved{border-color:var(--ok);background:#effaf7}
+  .num{text-align:right;font-variant-numeric:tabular-nums}
+  .mbar{display:flex;align-items:center;gap:8px;font-size:12px;margin:4px 0}
+  .mbar span{width:110px;color:var(--mut);text-transform:capitalize}.mbar i{display:block;height:10px;border-radius:4px;background:var(--teal);min-width:2px}
+  .top{display:flex;gap:8px;align-items:center;padding:5px 0;border-top:1px solid var(--line);font-size:13px}
+  .top b{width:22px;color:var(--mut)}
   .vid .d{width:86px;font-variant-numeric:tabular-nums;color:var(--mut)}
   .vid a{color:var(--teal);text-decoration:none;font-weight:600}
   .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
@@ -87,6 +97,9 @@
   <div class="tabs">
     <div class="tab on" data-t="add">Ajouter des vidéos</div>
     <div class="tab" data-t="lib">Bibliothèque</div>
+    <div class="tab" data-t="Instagram">Instagram</div>
+    <div class="tab" data-t="TikTok">TikTok</div>
+    <div class="tab" data-t="Facebook">Facebook</div>
     <div class="tab" data-t="inf">Influenceuses</div>
   </div>
 
@@ -159,6 +172,27 @@
       <span class="spacer"></span><button class="btn" id="btnReload">Actualiser</button>
     </div>
     <div id="libList"></div>
+  </section>
+
+  <!-- STATISTIQUES PAR RESEAU -->
+  <section id="t-plat" class="hide">
+    <div class="row" style="align-items:flex-start">
+      <div><h2 id="pTitle"></h2><div class="sub">Statistiques de ce réseau uniquement. Les chiffres se saisissent en bas, vidéo par vidéo (copiés depuis l'appli du réseau).</div></div>
+      <span class="spacer"></span>
+      <select id="pInf" style="width:auto"></select>
+      <select id="pMonth" style="width:auto"></select>
+    </div>
+    <div class="kpis" id="pKpis"></div>
+    <div class="grid2">
+      <div class="card"><b>Par influenceuse</b><div class="scroll" style="margin-top:8px"><table id="pByInf"></table></div></div>
+      <div class="card"><b>Top 5 des vidéos (vues)</b><div id="pTop" style="margin-top:8px"></div>
+        <div style="margin-top:14px"><b>Vues par mois</b><div id="pMonths" style="margin-top:8px"></div></div></div>
+    </div>
+    <div class="card">
+      <div class="row"><b>Statistiques par vidéo</b><span class="spacer"></span>
+        <span class="hint">Tape les chiffres affichés sur le réseau : enregistrement automatique.</span></div>
+      <div class="scroll" style="margin-top:8px"><table class="stable" id="pVids"></table></div>
+    </div>
   </section>
 
   <!-- INFLUENCEUSES -->
@@ -422,8 +456,8 @@ const Mock = (() => {
     { id: 'INF-001', name: 'Sara Benali', pseudo: 'sara.style', ig: 'https:\x2f\x2finstagram.com\x2fsara.style', tiktok: 'https:\x2f\x2ftiktok.com\x2f@sarastyle', fb: '' },
     { id: 'INF-002', name: 'Lina Haddad', pseudo: 'lina_beauty', ig: 'https:\x2f\x2finstagram.com\x2flina_beauty', tiktok: 'https:\x2f\x2ftiktok.com\x2f@lina_beauty', fb: 'https:\x2f\x2ffacebook.com\x2flinabeauty' }];
   const videos = [
-    { id: 'VID-0001', date: '2026-11-02', influencerId: 'INF-001', influencer: 'sara.style', platform: 'TikTok', format: 'Vid\u00e9o', source: 'Lien', postUrl: 'https:\x2f\x2fwww.tiktok.com\x2f@sarastyle\x2fvideo\x2f7312345678901234567', fileUrl: '', campaign: 'Marque X' },
-    { id: 'VID-0002', date: '2026-10-15', influencerId: 'INF-001', influencer: 'sara.style', platform: 'Instagram', format: 'Reel', source: 'Fichier', postUrl: '', fileUrl: '#', fileName: '2026-10-15_sara.style_Instagram_Reel.mp4', campaign: '' },
+    { id: 'VID-0001', date: '2026-11-02', influencerId: 'INF-001', influencer: 'sara.style', platform: 'TikTok', format: 'Vid\u00e9o', source: 'Lien', postUrl: 'https:\x2f\x2fwww.tiktok.com\x2f@sarastyle\x2fvideo\x2f7312345678901234567', fileUrl: '', campaign: 'Marque X', views: 48200, likes: 3900, comments: 210, shares: 95, saves: 160 },
+    { id: 'VID-0002', date: '2026-10-15', influencerId: 'INF-001', influencer: 'sara.style', platform: 'Instagram', format: 'Reel', source: 'Fichier', postUrl: '', fileUrl: '#', fileName: '2026-10-15_sara.style_Instagram_Reel.mp4', campaign: '', views: 12500, likes: 980, comments: 45, shares: 12, saves: 60 },
     { id: 'VID-0003', date: '2026-11-10', influencerId: 'INF-002', influencer: 'lina_beauty', platform: 'Facebook', format: 'Reel', source: 'Lien', postUrl: 'https:\x2f\x2ffacebook.com\x2freel\x2f1', fileUrl: '', campaign: 'Marque Y' }];
   const wait = v => new Promise(r => setTimeout(() => r(v), 250));
   let n = 3;
@@ -436,6 +470,7 @@ const Mock = (() => {
       const inf = infs.find(i => i.id === r.influencerId); n++;
       videos.push(Object.assign({}, r, { id: 'VID-000' + n, influencer: inf.pseudo || inf.name, fileUrl: r.fileId ? '#' : '', pubId: r.planning ? 'PUB-00' + n : '' }));
       return wait({ id: 'VID-000' + n, pubId: r.planning ? 'PUB-00' + n : '', planMode: r.planning ? 'cr\u00e9\u00e9' : '' }); },
+    updateStats: (id, st) => { Object.assign(videos.find(v => v.id === id), st); return wait(true); },
     deleteVideo: id => { const i = videos.findIndex(v => v.id === id); if (i >= 0) videos.splice(i, 1); return wait(true); }
   };
 })();
@@ -503,10 +538,99 @@ function fmtDate(s) { if (!s) return ''; const [y, m, d] = s.split('-'); return 
 function monthLabel(s) { const [y, m] = s.split('-'); return new Date(+y, +m - 1, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }); }
 
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => showTab(t.dataset.t));
+const NETWORKS = ['Instagram', 'TikTok', 'Facebook'];
+S.plat = '';
 function showTab(name) {
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.t === name));
   ['add', 'lib', 'inf'].forEach(n => $('#t-' + n).classList.toggle('hide', n !== name));
+  const isNet = NETWORKS.includes(name);
+  $('#t-plat').classList.toggle('hide', !isNet);
+  if (isNet) { if (S.plat !== name) { $('#pInf').value = ''; $('#pMonth').value = ''; } S.plat = name; renderPlat(); }
 }
+
+const n0 = v => Number(v) || 0;
+const hasStats = v => v.views !== '' && v.views !== null && v.views !== undefined;
+const interactions = v => n0(v.likes) + n0(v.comments) + n0(v.shares) + n0(v.saves);
+function fmtN(n) {
+  n = n0(n);
+  if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, '').replace('.', ',') + ' M';
+  if (n >= 1e4) return Math.round(n / 1e3) + ' k';
+  if (n >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, '').replace('.', ',') + ' k';
+  return String(Math.round(n));
+}
+function rate(a, b) { return b ? (a / b * 100).toFixed(1).replace('.', ',') + ' %' : '\u2014'; }
+
+function platVideos() {
+  const fi = $('#pInf').value, fm = $('#pMonth').value;
+  return S.videos.filter(v => v.platform === S.plat && (!fi || v.influencerId === fi) && (!fm || (v.date || '').startsWith(fm)));
+}
+function renderPlat() {
+  if (!S.plat) return;
+  const all = S.videos.filter(v => v.platform === S.plat);
+  const fi = $('#pInf').value, fm = $('#pMonth').value;
+  const infIds = [...new Set(all.map(v => v.influencerId))];
+  $('#pInf').innerHTML = opts(infIds.map(id => [id, (S.infs.find(i => i.id === id) || {}).pseudo || (all.find(v => v.influencerId === id) || {}).influencer || id]), fi, 'Toutes les influenceuses');
+  const months = [...new Set(all.map(v => (v.date || '').slice(0, 7)).filter(Boolean))].sort().reverse();
+  $('#pMonth').innerHTML = opts(months.map(m => [m, monthLabel(m)]), fm, 'Tous les mois');
+  $('#pTitle').textContent = S.plat;
+  renderPlatSummary();
+  renderPlatTable();
+}
+function renderPlatSummary() {
+  const vids = platVideos(), st = vids.filter(hasStats);
+  const views = st.reduce((a, v) => a + n0(v.views), 0), inter = st.reduce((a, v) => a + interactions(v), 0);
+  const sum = k => vids.reduce((a, v) => a + n0(v[k]), 0);
+  $('#pKpis').innerHTML = [
+    ['Vid\u00e9os', vids.length + (vids.length !== st.length ? `<small class="hint"> (${st.length} avec stats)<\x2fsmall>` : '')],
+    ['Vues totales', fmtN(views)], ['Vues moyennes', st.length ? fmtN(views / st.length) : '\u2014'],
+    ['Likes', fmtN(sum('likes'))], ['Commentaires', fmtN(sum('comments'))], ['Partages', fmtN(sum('shares'))],
+    ['Engagement', rate(inter, views)]
+  ].map(([l, n]) => `<div class="kpi"><span>${l}<\x2fspan><b>${n}<\x2fb><\x2fdiv>`).join('');
+
+  const by = {};
+  vids.forEach(v => { const b = by[v.influencerId] = by[v.influencerId] || { name: v.influencer, n: 0, s: 0, views: 0, inter: 0 };
+    b.n++; if (hasStats(v)) { b.s++; b.views += n0(v.views); b.inter += interactions(v); } });
+  const rows = Object.values(by).sort((a, b) => b.views - a.views);
+  $('#pByInf').innerHTML = rows.length ? `<tr><th>Influenceuse<\x2fth><th class="num">Vid\u00e9os<\x2fth><th class="num">Vues<\x2fth><th class="num">Moy.\x2fvid\u00e9o<\x2fth><th class="num">Engagement<\x2fth><\x2ftr>` +
+    rows.map(b => `<tr><td>${esc(b.name)}<\x2ftd><td class="num">${b.n}<\x2ftd><td class="num">${fmtN(b.views)}<\x2ftd><td class="num">${b.s ? fmtN(b.views / b.s) : '\u2014'}<\x2ftd><td class="num">${rate(b.inter, b.views)}<\x2ftd><\x2ftr>`).join('')
+    : '<tr><td class="hint">Aucune vid\u00e9o.<\x2ftd><\x2ftr>';
+
+  const top = st.slice().sort((a, b) => n0(b.views) - n0(a.views)).slice(0, 5);
+  $('#pTop').innerHTML = top.length ? top.map((v, i) => `<div class="top"><b>${i + 1}.<\x2fb><span>${fmtDate(v.date)}<\x2fspan>
+      <span>${esc(v.influencer)}<\x2fspan><span class="chip">${esc(v.format)}<\x2fspan><span class="spacer"><\x2fspan>
+      <b style="width:auto;color:var(--ink)">${fmtN(v.views)} vues<\x2fb>
+      ${v.postUrl ? `<a href="${esc(v.postUrl)}" target="_blank">\ud83d\udd17<\x2fa>` : v.fileUrl ? `<a href="${esc(v.fileUrl)}" target="_blank">\u25b6<\x2fa>` : ''}<\x2fdiv>`).join('')
+    : '<div class="hint">Saisis les vues de tes vid\u00e9os (tableau du bas) pour voir le classement.<\x2fdiv>';
+
+  const pm = {};
+  st.forEach(v => { const m = (v.date || '').slice(0, 7); if (m) pm[m] = (pm[m] || 0) + n0(v.views); });
+  const ms = Object.keys(pm).sort().slice(-6), max = Math.max(1, ...ms.map(m => pm[m]));
+  $('#pMonths').innerHTML = ms.length ? ms.map(m => `<div class="mbar"><span>${monthLabel(m)}<\x2fspan><i style="width:${Math.round(pm[m] / max * 60)}%"><\x2fi><b>${fmtN(pm[m])}<\x2fb><\x2fdiv>`).join('')
+    : '<div class="hint">Pas encore de vues saisies.<\x2fdiv>';
+}
+const STAT_KEYS = [['views', 'Vues'], ['likes', 'Likes'], ['comments', 'Comm.'], ['shares', 'Partages'], ['saves', 'Enreg.']];
+function renderPlatTable() {
+  const vids = platVideos().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  $('#pVids').innerHTML = vids.length ? `<tr><th>Date<\x2fth><th>Influenceuse<\x2fth><th>Format<\x2fth><th><\x2fth>${STAT_KEYS.map(([, l]) => `<th class="num">${l}<\x2fth>`).join('')}<th class="num">Engag.<\x2fth><\x2ftr>` +
+    vids.map(v => `<tr data-v="${esc(v.id)}"><td>${fmtDate(v.date)}<\x2ftd><td>${esc(v.influencer)}<\x2ftd><td><span class="chip">${esc(v.format)}<\x2fspan><\x2ftd>
+      <td>${v.postUrl ? `<a href="${esc(v.postUrl)}" target="_blank">\ud83d\udd17 Post<\x2fa>` : v.fileUrl ? `<a href="${esc(v.fileUrl)}" target="_blank">\u25b6 Fichier<\x2fa>` : ''}<\x2ftd>
+      ${STAT_KEYS.map(([k]) => `<td><input type="number" min="0" data-k="${k}" value="${hasStats(v) || k !== 'views' ? esc(v[k] == null ? '' : v[k]) : ''}"><\x2ftd>`).join('')}
+      <td class="num" data-eng>${hasStats(v) ? rate(interactions(v), n0(v.views)) : '\u2014'}<\x2ftd><\x2ftr>`).join('')
+    : `<tr><td class="hint">Aucune vid\u00e9o ${esc(S.plat)} pour ces filtres.<\x2ftd><\x2ftr>`;
+}
+['#pInf', '#pMonth'].forEach(s => $(s).onchange = renderPlat);
+$('#pVids').addEventListener('change', async e => {
+  const inp = e.target; if (!inp.dataset.k) return;
+  const tr = inp.closest('tr'), id = tr.dataset.v, v = S.videos.find(x => x.id === id);
+  const stats = {}; tr.querySelectorAll('input[data-k]').forEach(i => stats[i.dataset.k] = i.value === '' ? '' : Number(i.value));
+  try {
+    await api('updateStats', id, stats);
+    Object.assign(v, stats);
+    tr.querySelector('[data-eng]').textContent = hasStats(v) ? rate(interactions(v), n0(v.views)) : '\u2014';
+    inp.classList.add('saved'); setTimeout(() => inp.classList.remove('saved'), 1500);
+    renderPlatSummary();
+  } catch (err) { toast('Erreur : ' + (err.message || err)); }
+});
 
 function addFiles(files) {
   [...files].forEach(f => {
@@ -688,6 +812,7 @@ function renderLib() {
         <span class="badge b-${esc(v.platform)}">${esc(v.platform)}<\x2fspan>
         <span class="chip">${esc(v.format)}<\x2fspan>
         ${v.campaign ? `<span class="chip">${esc(v.campaign)}<\x2fspan>` : ''}
+        ${hasStats(v) ? `<span class="chip">${fmtN(v.views)} vues<\x2fspan>` : ''}
         ${v.pubId ? `<span class="chip" title="Ligne PLANNING">\u2713 ${esc(v.pubId)}<\x2fspan>` : ''}
         <span class="spacer"><\x2fspan>
         ${v.fileUrl ? `<a href="${esc(v.fileUrl)}" target="_blank">\u25b6 Fichier<\x2fa>` : ''}
@@ -842,7 +967,7 @@ drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
 $('#btnLinks').onclick = addLinks;
 window.addEventListener('beforeunload', e => { if (S.busy) { e.preventDefault(); e.returnValue = ''; } });
 
-function renderAll() { renderWho(); renderQueue(); renderLib(); renderInfs(); }
+function renderAll() { renderWho(); renderQueue(); renderLib(); renderInfs(); if (S.plat && !$('#t-plat').classList.contains('hide')) renderPlat(); }
 const MULTI = `<div class="card" style="border-color:#f3c27a;background:#fff8ec">
   <b>L'appli n'arrive pas \u00e0 se connecter \u00e0 ta base.<\x2fb><br>
   C'est presque toujours parce que ce navigateur est connect\u00e9 \u00e0 <b>plusieurs comptes Google<\x2fb> :
