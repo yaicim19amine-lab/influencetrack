@@ -52,6 +52,12 @@
   .group h3{margin:0;font-size:17px}.group .head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
   .month{font-size:12px;font-weight:700;color:var(--mut);margin:12px 0 2px;text-transform:capitalize}
   .vid{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+  .thumb{width:40px;height:56px;object-fit:cover;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;background:#e5ebef;font-size:11px;font-weight:700}
+  .thumb.b-Instagram{background:var(--ig);color:#fff}.thumb.b-TikTok{background:var(--tt);color:#fff}
+  .thumb.b-Facebook{background:var(--fb);color:#fff}.thumb.b-YouTube{background:var(--yt);color:#fff}
+  .qx a,#t-plat a{color:var(--teal);font-weight:600;text-decoration:none}
+  .embed{width:325px;max-width:100%;height:480px;border:0;border-radius:10px;background:#000}
+  .qx td{background:#f7fbfa;padding:14px 8px}
   .tab.on[data-t=Instagram]{background:var(--ig);border-color:var(--ig)}
   .tab.on[data-t=TikTok]{background:var(--tt);border-color:var(--tt)}
   .tab.on[data-t=Facebook]{background:var(--fb);border-color:var(--fb)}
@@ -111,7 +117,7 @@
       <div class="grid2">
         <div>
           <label>1. Qui a envoyé ?</label>
-          <textarea id="who" style="min-height:120px" placeholder="Colle ici le message WhatsApp : lien de profil Instagram / TikTok / Facebook, nom, numéro, email…&#10;&#10;ex. Insaf korichi (@insaf_kr_) • Instagram profile&#10;https://www.instagram.com/insaf_kr_&#10;+213 795 …"></textarea>
+          <textarea id="who" style="min-height:100px" placeholder="Colle ici le message WhatsApp de l\'influenceuse (lien de profil, nom, numéro…)"></textarea>
           <div class="row" style="margin-top:8px">
             <select id="whoPick" style="width:auto;flex:1"></select>
             <button class="btn pri" id="btnWho">Identifier</button>
@@ -127,9 +133,15 @@
         <input type="file" id="fileIn" accept="video/*" multiple class="hide">
       </div>
       <div class="card">
-        <label>2. Liens de publication (un par ligne)</label>
-        <textarea id="links" placeholder="https://www.tiktok.com/@pseudo/video/7312345678901234567&#10;https://www.instagram.com/reel/C1AbCdEfGhI/&#10;https://www.facebook.com/reel/123456789"></textarea>
-        <div class="row" style="margin-top:10px"><span class="spacer"></span><button class="btn pri" id="btnLinks">Analyser les liens</button></div>
+        <label>2. Liens de publication</label>
+        <div class="row" style="flex-wrap:nowrap">
+          <input id="linkIn" placeholder="Colle ici un lien TikTok, Instagram ou Facebook…" autocomplete="off">
+          <button class="btn pri" id="btnLinks">Ajouter</button>
+        </div>
+        <div id="linkLive" style="min-height:22px;margin-top:8px"></div>
+        <div class="hint" style="margin-top:4px">Dès que tu colles un lien, il est ajouté à la liste et rempli tout seul :
+          <b>TikTok</b> pseudo + date exacte · <b>Instagram</b> date exacte (+ pseudo s'il est dans le lien) · <b>Facebook</b> type de vidéo.
+          Plusieurs liens d'un coup : OK.</div>
       </div>
     </div>
 
@@ -143,7 +155,7 @@
         <button class="btn sm" id="btnBulk">Appliquer</button>
       </div>
       <div class="scroll"><table class="qtable">
-        <thead><tr><th>Vidéo</th><th>Influenceuse</th><th>Plateforme</th><th>Format</th><th>Date</th><th>Marque / campagne</th><th>État</th><th></th></tr></thead>
+        <thead><tr><th></th><th>Vidéo</th><th>Influenceuse</th><th>Plateforme</th><th>Format</th><th>Date</th><th>Marque / campagne</th><th>État</th><th></th></tr></thead>
         <tbody id="qBody"></tbody>
       </table></div>
       <div class="row" style="margin-top:14px">
@@ -468,7 +480,7 @@ const Mock = (() => {
     prepareUpload: m => wait({ folderId: 'x', fileName: m.date + '_' + m.platform + '.mp4', key: 'k', token: 'mock' }),
     registerVideo: r => { if (r.source === 'Lien' && videos.some(v => v.postUrl === r.postUrl)) return wait({ duplicate: true });
       const inf = infs.find(i => i.id === r.influencerId); n++;
-      videos.push(Object.assign({}, r, { id: 'VID-000' + n, influencer: inf.pseudo || inf.name, fileUrl: r.fileId ? '#' : '', pubId: r.planning ? 'PUB-00' + n : '' }));
+      videos.push(Object.assign({}, r, r.stats || {}, { id: 'VID-000' + n, influencer: inf.pseudo || inf.name, fileUrl: r.fileId ? '#' : '', pubId: r.planning ? 'PUB-00' + n : '' }));
       return wait({ id: 'VID-000' + n, pubId: r.planning ? 'PUB-00' + n : '', planMode: r.planning ? 'cr\u00e9\u00e9' : '' }); },
     updateStats: (id, st) => { Object.assign(videos.find(v => v.id === id), st); return wait(true); },
     deleteVideo: id => { const i = videos.findIndex(v => v.id === id); if (i >= 0) videos.splice(i, 1); return wait(true); }
@@ -638,11 +650,65 @@ function addFiles(files) {
     const p = parseFileName(f.name, f.lastModified);
     const inf = matchInfluencer(S.infs, '', p.platform, f.name);
     const infId = inf ? inf.id : S.lot;
-    S.queue.push({ qid: ++S.seq, kind: 'file', file: f, name: f.name, size: f.size,
+    const q = { qid: ++S.seq, kind: 'file', file: f, name: f.name, size: f.size, objUrl: URL.createObjectURL(f),
       influencerId: infId, platform: p.platform || defaultPlatform(infId), format: p.format || 'Vid\u00e9o',
-      date: ymd(p.date), dateSrc: p.dateSource, campaign: '', status: 'pending', msg: '', pct: 0 });
+      date: ymd(p.date), dateSrc: p.dateSource, campaign: '', status: 'pending', msg: '', pct: 0, stats: {} };
+    S.queue.push(q);
+    enrichFile(q);
   });
   renderQueue();
+}
+
+async function enrichFile(q) {
+  await makeThumb(q);
+  if (q.dateSrc === 'date du fichier') {
+    try { const r = await readVideoDate(q.file); if (r) { q.date = ymd(r.date); q.dateSrc = r.src; } } catch (e) { }
+  }
+  if (q.format === 'Vid\u00e9o' && q.vertical && q.duration && q.duration <= 90) q.format = 'Reel';
+  renderQueue();
+}
+function makeThumb(q) {
+  return new Promise(res => {
+    const v = document.createElement('video');
+    let done = false; const end = () => { if (!done) { done = true; res(); } };
+    v.muted = true; v.preload = 'metadata'; v.src = q.objUrl;
+    v.onloadedmetadata = () => {
+      q.duration = v.duration; q.vertical = v.videoHeight > v.videoWidth;
+      v.currentTime = Math.min(1, (v.duration || 3) / 3);
+    };
+    v.onseeked = () => {
+      try {
+        const c = document.createElement('canvas'); c.width = 80;
+        c.height = Math.round(80 * (v.videoHeight || 16) / (v.videoWidth || 9));
+        c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); q.thumb = c.toDataURL('image\x2fjpeg', 0.7);
+      } catch (e) { }
+      end();
+    };
+    v.onerror = end; setTimeout(end, 8000);
+  });
+}
+
+async function readVideoDate(file) {
+  const N = Math.min(file.size, 2 * 1048576);
+  const parts = [new Uint8Array(await file.slice(0, N).arrayBuffer())];
+  if (file.size > N) parts.push(new Uint8Array(await file.slice(file.size - N).arrayBuffer()));
+  for (const b of parts) {
+    const txt = new TextDecoder('latin1').decode(b);
+    const m = txt.match(/(20\d\d-[01]\d-[0-3]\dT[0-2]\d:[0-5]\d:[0-5]\d)/);
+    if (m) { const d = new Date(m[1]); if (sane(d.getTime())) return { date: d, src: 'date de tournage' }; }
+  }
+  for (const b of parts) {
+    for (let i = 4; i < b.length - 24; i++) {
+      if (b[i] === 0x6d && b[i + 1] === 0x76 && b[i + 2] === 0x68 && b[i + 3] === 0x64) {
+        const dv = new DataView(b.buffer, b.byteOffset + i + 4);
+        const t = dv.getUint8(0) === 1 ? Number(dv.getBigUint64(4)) : dv.getUint32(4);
+        const d = sane((t - 2082844800) * 1000);
+        if (d) return { date: d, src: 'm\u00e9tadonn\u00e9es vid\u00e9o' };
+        break;
+      }
+    }
+  }
+  return null;
 }
 
 function defaultPlatform(infId) {
@@ -651,28 +717,57 @@ function defaultPlatform(infId) {
   const known = Object.keys(inf.handles).filter(p => inf.handles[p]);
   return known.length === 1 ? known[0] : '';
 }
-function addLinks() {
-  const lines = $('#links').value.split(/\s+/).filter(Boolean);
-  let bad = 0;
+function addLinks(text) {
+  const lines = String(text || '').split(/\s+/).filter(Boolean);
+  let bad = 0, added = 0;
   const profiles = [];
   lines.forEach(l => {
     if (parseProfile(l)) { profiles.push(l); return; }
     const r = parseLink(l);
-    if (!r) { bad++; return; }
+    if (!r || r.platform === 'Autre') { bad++; return; }
     if (S.queue.some(q => q.kind === 'link' && q.url === r.url)) return;
     const inf = matchInfluencer(S.infs, r.handle, r.platform, '');
     S.queue.push({ qid: ++S.seq, kind: 'link', url: r.url, name: r.url, postId: r.postId, handle: r.handle,
       influencerId: inf ? inf.id : S.lot, platform: r.platform, format: r.format, date: ymd(r.date),
-      dateSrc: r.date ? 'lien' : '', campaign: '', status: 'pending', msg: '' });
+      dateSrc: r.date ? 'lien' : '', campaign: '', status: 'pending', msg: '', stats: {} });
+    added++;
   });
-  $('#links').value = '';
-  if (bad) toast(bad + ' ligne(s) ignor\u00e9e(s) : lien non reconnu');
+  if (bad) toast(bad + ' lien(s) non reconnu(s) : TikTok, Instagram, Facebook ou YouTube uniquement');
+  else if (added) toast(added + ' lien(s) ajout\u00e9(s) \u00e0 la liste');
   if (profiles.length) {
     $('#who').value = profiles.join('\n'); identify();
     toast('Lien de profil \u2192 influenceuse identifi\u00e9e \u00e0 l\'\u00e9tape 1');
   }
   renderQueue();
+  return added + profiles.length;
 }
+
+function liveLink() {
+  const v = $('#linkIn').value.trim();
+  if (!v) { $('#linkLive').innerHTML = ''; return; }
+  const prof = parseProfile(v), r = prof ? null : parseLink(v);
+  if (prof) { $('#linkLive').innerHTML = `<span class="badge b-${prof.platform}">${prof.platform}<\x2fspan> <span class="hint">Lien de profil @${esc(prof.handle)} \u2192 servira \u00e0 identifier l'influenceuse<\x2fspan>`; return; }
+  if (!r || r.platform === 'Autre') { $('#linkLive').innerHTML = '<span class="st warn">Lien non reconnu<\x2fspan>'; return; }
+  const inf = matchInfluencer(S.infs, r.handle, r.platform, '');
+  $('#linkLive').innerHTML = `<span class="badge b-${r.platform}">${r.platform}<\x2fspan> <span class="chip">${esc(r.format)}<\x2fspan>
+    ${r.handle ? `<span class="chip">@${esc(r.handle)}<\x2fspan>` : ''} ${r.date ? `<span class="chip">${fmtDate(ymd(r.date))}<\x2fspan>` : ''}
+    ${inf ? `<span class="st ok">\u2192 ${esc(label(inf))}<\x2fspan>` : ''}`;
+}
+function submitLinkInput() {
+  const v = $('#linkIn').value;
+  if (addLinks(v)) { $('#linkIn').value = ''; liveLink(); }
+}
+
+function embedUrl(q) {
+  if (q.kind !== 'link') return '';
+  const id = encodeURIComponent(q.postId || '');
+  if (q.platform === 'TikTok' && /^\d{15,}$/.test(q.postId || '')) return 'https:\x2f\x2fwww.tiktok.com\x2fplayer\x2fv1\x2f' + id + '?description=1';
+  if (q.platform === 'Instagram' && q.postId && q.format !== 'Story') return 'https:\x2f\x2fwww.instagram.com\x2f' + (q.format === 'Reel' ? 'reel' : 'p') + '\x2f' + id + '\x2fembed\x2fcaptioned\x2f';
+  if (q.platform === 'Facebook') return 'https:\x2f\x2fwww.facebook.com\x2fplugins\x2fvideo.php?show_text=false&width=320&href=' + encodeURIComponent(q.url);
+  if (q.platform === 'YouTube' && q.postId) return 'https:\x2f\x2fwww.youtube.com\x2fembed\x2f' + id;
+  return '';
+}
+const Q_STATS = [['views', 'Vues'], ['likes', 'Likes'], ['comments', 'Comm.'], ['shares', 'Partages'], ['saves', 'Enreg.']];
 
 function renderQueue() {
   $('#queueCard').style.display = S.queue.length ? '' : 'none';
@@ -685,9 +780,15 @@ function renderQueue() {
     const st = { pending: '', uploading: `<span class="st">Envoi ${q.pct || 0}%<\x2fspan><div class="bar"><i style="width:${q.pct || 0}%"><\x2fi><\x2fdiv>`,
       done: '<span class="st ok">\u2713 Rang\u00e9e<\x2fspan>' + (q.pubId ? `<div class="hint" title="Ligne PLANNING">${esc(q.pubId)} \u00b7 ${{ 'li\u00e9': 'pr\u00e9vue \u2192 publi\u00e9e', 'cr\u00e9\u00e9': 'ajout\u00e9e', 'compl\u00e9t\u00e9': 'lien ajout\u00e9' }[q.planMode] || ''}${q.collab ? ' \u00b7 contrat ' + esc(q.collab) : ''}<\x2fdiv>` : ''), dup: '<span class="st warn">D\u00e9j\u00e0 enregistr\u00e9e<\x2fspan>', error: `<span class="st err" title="${esc(q.msg)}">Erreur<\x2fspan>` }[q.status];
     const who = q.kind === 'link' && q.handle && !q.influencerId ? `<div class="hint">@${esc(q.handle)} inconnu<\x2fdiv>` : '';
-    return `<tr data-q="${q.qid}">
-      <td><span class="name" title="${esc(q.name)}">${q.kind === 'file' ? '\ud83c\udfac ' : '\ud83d\udd17 '}${esc(q.name)}<\x2fspan>
-          <span class="hint">${q.kind === 'file' ? (q.size / 1048576).toFixed(1) + ' Mo' : ''}<\x2fspan><\x2ftd>
+    const nStats = Object.values(q.stats || {}).filter(v => v !== '' && v != null).length;
+    const thumb = q.thumb ? `<img class="thumb" src="${q.thumb}" alt="">`
+      : q.kind === 'link' ? `<span class="thumb ph b-${esc(q.platform || 'Autre')}">${esc((q.platform || '?').slice(0, 2))}<\x2fspan>` : '<span class="thumb ph">\ud83c\udfac<\x2fspan>';
+    const sub = q.kind === 'file' ? (q.size / 1048576).toFixed(1) + ' Mo' + (q.duration ? ' \u00b7 ' + Math.round(q.duration) + ' s' : '') : (q.handle ? '@' + esc(q.handle) : '');
+    let html = `<tr data-q="${q.qid}">
+      <td>${thumb}<\x2ftd>
+      <td><span class="name" title="${esc(q.name)}">${esc(q.kind === 'file' ? q.name : q.name.replace(/^https?:..(www\.)?/, ''))}<\x2fspan>
+          <span class="hint">${sub}<\x2fspan>
+          <div><button class="btn sm" data-open ${q.status === 'uploading' ? 'disabled' : ''}>${q.open ? '\u25b2 Fermer' : '\ud83d\udc41 Aper\u00e7u & stats'}${nStats ? ' \u2713' : ''}<\x2fbutton><\x2fdiv><\x2ftd>
       <td><select data-k="influencerId" ${lock}>${infOpts(q.influencerId)}<\x2fselect>${who}<\x2ftd>
       <td><select data-k="platform" ${lock}>${opts(PLATFORMS, q.platform, '\u2014')}<\x2fselect><\x2ftd>
       <td><select data-k="format" ${lock}>${opts(FORMATS, q.format)}<\x2fselect><\x2ftd>
@@ -695,11 +796,31 @@ function renderQueue() {
       <td><input data-k="campaign" value="${esc(q.campaign)}" ${lock}><\x2ftd>
       <td style="min-width:110px">${st || ''}${q.status === 'error' ? `<div class="hint">${esc(q.msg)}<\x2fdiv>` : ''}<\x2ftd>
       <td>${q.status !== 'uploading' ? '<button class="btn sm" data-del>\u2715<\x2fbutton>' : ''}<\x2ftd><\x2ftr>`;
+    if (q.open && q.status !== 'uploading') {
+      const eu = embedUrl(q);
+      const preview = q.kind === 'file' ? `<video class="embed" src="${q.objUrl}" controls muted playsinline><\x2fvideo>`
+        : eu ? `<iframe class="embed" src="${eu}" allow="encrypted-media; picture-in-picture" allowfullscreen loading="lazy"><\x2fiframe>`
+        : `<div class="hint">Pas d'aper\u00e7u possible pour ce lien. <a href="${esc(q.url)}" target="_blank">Ouvrir \u2197<\x2fa><\x2fdiv>`;
+      html += `<tr class="qx" data-q="${q.qid}"><td><\x2ftd><td colspan="8"><div class="row" style="align-items:flex-start;gap:18px">
+        ${preview}
+        <div><b>Statistiques (optionnel)<\x2fb>
+          <div class="hint" style="margin:2px 0 10px">Recopie les chiffres affich\u00e9s ${q.kind === 'link' ? 'dans l\'aper\u00e7u ou ' : ''}sur le r\u00e9seau. Tu pourras aussi les compl\u00e9ter plus tard dans l'onglet du r\u00e9seau.<\x2fdiv>
+          <div class="row">${Q_STATS.map(([k, l]) => `<div><label>${l}<\x2flabel>
+            <input type="number" min="0" data-s="${k}" value="${esc(q.stats[k] == null ? '' : q.stats[k])}" style="width:100px" ${lock}><\x2fdiv>`).join('')}<\x2fdiv>
+          ${q.kind === 'link' ? `<div style="margin-top:10px"><a href="${esc(q.url)}" target="_blank">Ouvrir sur ${esc(q.platform)} \u2197<\x2fa><\x2fdiv>` : ''}
+        <\x2fdiv><\x2fdiv><\x2ftd><\x2ftr>`;
+    }
+    return html;
   }).join('');
 }
 
 $('#qBody').addEventListener('change', async e => {
-  const tr = e.target.closest('tr'), k = e.target.dataset.k; if (!tr || !k) return;
+  const tr = e.target.closest('tr');
+  if (tr && e.target.dataset.s) {
+    const qs = S.queue.find(x => x.qid == tr.dataset.q);
+    qs.stats[e.target.dataset.s] = e.target.value === '' ? '' : Number(e.target.value); return;
+  }
+  const k = e.target.dataset.k; if (!tr || !k) return;
   const q = S.queue.find(x => x.qid == tr.dataset.q);
   if (k === 'influencerId' && e.target.value === '__new') {
     const inf = await newInfluencer(q.kind === 'link' ? { [q.platform]: q.handle } : {});
@@ -709,6 +830,10 @@ $('#qBody').addEventListener('change', async e => {
   if (q.status === 'error' || q.status === 'dup') { q.status = 'pending'; renderQueue(); }
 });
 $('#qBody').addEventListener('click', e => {
+  if (e.target.hasAttribute('data-open')) {
+    const q = S.queue.find(x => x.qid == e.target.closest('tr').dataset.q);
+    q.open = !q.open; renderQueue(); return;
+  }
   if (!e.target.hasAttribute('data-del')) return;
   const id = e.target.closest('tr').dataset.q;
   S.queue = S.queue.filter(q => q.qid != id); renderQueue();
@@ -734,7 +859,7 @@ $('#btnSave').onclick = async () => {
   for (const q of todo) {
     q.status = 'uploading'; q.pct = 0; q.msg = ''; renderQueue();
     try {
-      const base = { influencerId: q.influencerId, platform: q.platform, format: q.format, date: q.date, campaign: q.campaign,
+      const base = { influencerId: q.influencerId, platform: q.platform, format: q.format, date: q.date, campaign: q.campaign, stats: q.stats,
         planning: q.kind === 'link' ? $('#chkPlan').checked : $('#chkPlanFiles').checked };
       let r;
       if (q.kind === 'link') {
@@ -908,7 +1033,7 @@ function identify() {
   const id = parseIdentity(text);
   const m = matchIdentity(S.infs, id);
   S.who = { data: id, match: m };
-  if (id.posts.length) { $('#links').value = id.posts.join('\n'); addLinks(); }
+  if (id.posts.length) addLinks(id.posts.join(' '));
   if (m) setLot(m.id); else { S.lot = ''; renderWho(); }
 }
 
@@ -964,7 +1089,10 @@ $('#fileIn').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
 ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
 ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
 drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
-$('#btnLinks').onclick = addLinks;
+$('#btnLinks').onclick = submitLinkInput;
+$('#linkIn').addEventListener('input', liveLink);
+$('#linkIn').addEventListener('keydown', e => { if (e.key === 'Enter') submitLinkInput(); });
+$('#linkIn').addEventListener('paste', () => setTimeout(submitLinkInput, 0));
 window.addEventListener('beforeunload', e => { if (S.busy) { e.preventDefault(); e.returnValue = ''; } });
 
 function renderAll() { renderWho(); renderQueue(); renderLib(); renderInfs(); if (S.plat && !$('#t-plat').classList.contains('hide')) renderPlat(); }
