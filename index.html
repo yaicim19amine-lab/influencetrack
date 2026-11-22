@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<title>InfluenceTrack · Vidéos</title>
+<style>
+  :root{--teal:#0f7b6c;--teal-d:#0b5f54;--bg:#f3f6f8;--card:#fff;--line:#e3e8ee;--ink:#1f2933;--mut:#66727f;
+        --ig:#c13584;--tt:#111;--fb:#1877f2;--yt:#e62117;--warn:#b45309;--err:#b91c1c;--ok:#0f7b6c}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  header{background:#fff;border-bottom:1px solid var(--line)}
+  .wrap{max-width:1140px;margin:0 auto;padding:0 16px}
+  header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;padding-bottom:14px;flex-wrap:wrap}
+  .brand b{color:var(--teal);font-size:21px}.brand b:before{content:"● ";font-size:15px}
+  .brand div{color:var(--mut);font-size:12px}
+  .btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer;text-decoration:none;display:inline-block}
+  .btn:hover{border-color:#c5ced8}
+  .btn.pri{background:var(--teal);border-color:var(--teal);color:#fff}.btn.pri:hover{background:var(--teal-d)}
+  .btn.sm{padding:4px 9px;font-size:12px}.btn:disabled{opacity:.5;cursor:default}
+  .tabs{display:flex;gap:8px;margin:24px 0 18px;flex-wrap:wrap}
+  .tab{padding:9px 16px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;font-size:15px}
+  .tab.on{background:var(--teal);border-color:var(--teal);color:#fff}
+  h2{margin:0 0 4px;font-size:24px}.sub{color:var(--mut);font-size:12.5px;margin-bottom:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:16px}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 20px}
+  .kpi span{color:var(--mut);font-size:12.5px}.kpi b{display:block;font-size:24px;margin-top:6px}
+  .drop{border:2px dashed #bfd3cf;border-radius:12px;padding:26px;text-align:center;background:#f7fbfa;cursor:pointer}
+  .drop.over{background:#e6f4f1;border-color:var(--teal)}
+  .drop b{color:var(--teal)}
+  textarea,input,select{font:inherit;border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:#fff;color:var(--ink);width:100%}
+  textarea{min-height:80px;resize:vertical}
+  label{font-weight:600;font-size:12.5px;display:block;margin-bottom:5px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:760px){.grid2{grid-template-columns:1fr}}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .spacer{flex:1}
+  table{width:100%;border-collapse:collapse}
+  th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);background:#f4f6f8;padding:8px}
+  td{padding:7px 8px;border-top:1px solid var(--line);vertical-align:middle}
+  .qtable td select,.qtable td input{padding:5px 6px;font-size:13px;min-width:105px}
+  .qtable td input[type=date]{min-width:135px}
+  .scroll{overflow-x:auto}
+  .name{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+  .hint{font-size:11.5px;color:var(--mut)}
+  .badge{display:inline-block;border-radius:20px;padding:2px 9px;font-size:11.5px;font-weight:600;color:#fff;white-space:nowrap}
+  .b-Instagram{background:var(--ig)}.b-TikTok{background:var(--tt)}.b-Facebook{background:var(--fb)}.b-YouTube{background:var(--yt)}.b-Autre{background:#64748b}
+  .chip{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:1px 8px;font-size:11.5px;color:var(--mut);margin-right:4px}
+  .st{font-size:12px;font-weight:600}.st.ok{color:var(--ok)}.st.err{color:var(--err)}.st.warn{color:var(--warn)}
+  .bar{height:5px;background:#e5ebef;border-radius:4px;overflow:hidden;margin-top:3px}.bar i{display:block;height:100%;background:var(--teal);width:0}
+  .group h3{margin:0;font-size:17px}.group .head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+  .month{font-size:12px;font-weight:700;color:var(--mut);margin:12px 0 2px;text-transform:capitalize}
+  .vid{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+  .vid .d{width:86px;font-variant-numeric:tabular-nums;color:var(--mut)}
+  .vid a{color:var(--teal);text-decoration:none;font-weight:600}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+  .icard{cursor:pointer}.icard:hover{border-color:var(--teal)}
+  .icard h3{margin:0 0 2px;font-size:16px}.icard .id{color:var(--mut);font-size:12px}
+  .counts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .modal{position:fixed;inset:0;background:rgba(15,23,32,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+  .modal.on{display:flex}.modal .card{width:100%;max-width:640px;margin:0;max-height:92vh;overflow:auto}
+  .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+  @media(max-width:560px){.fgrid{grid-template-columns:1fr}}
+  .fgrid .f{margin-bottom:10px}.fgrid input.new{background:#effaf7;border-color:#9fd6cb}
+  .who-ok{border:1px solid #9fd6cb;background:#f2fbf9;border-radius:10px;padding:12px 14px}
+  .who-ok h3{margin:0 0 4px;font-size:17px}
+  .lot{display:inline-flex;gap:6px;align-items:center;background:#e6f4f1;color:var(--teal-d);border-radius:20px;padding:3px 10px;font-weight:600;font-size:12.5px}
+  .modal .f{margin-bottom:12px}
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1f2933;color:#fff;padding:10px 16px;border-radius:8px;display:none;z-index:10}
+  .empty{color:var(--mut);text-align:center;padding:26px}
+  .hide{display:none}
+  footer{color:var(--mut);font-size:12px;padding:10px 0 30px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand"><b>InfluenceTrack</b><div>Vidéos · tri par influenceuse, date et compte</div></div>
+  <div class="row">
+    <span class="hint" id="conn">Connexion…</span>
+    <a class="btn" id="lnkFolder" target="_blank">Dossier Drive ↗</a>
+    <a class="btn" id="lnkSheet" target="_blank">Base Sheets ↗</a>
+  </div>
+</div></header>
+
+<div class="wrap">
+  <div class="tabs">
+    <div class="tab on" data-t="add">Ajouter des vidéos</div>
+    <div class="tab" data-t="lib">Bibliothèque</div>
+    <div class="tab" data-t="inf">Influenceuses</div>
+  </div>
+
+  <!-- AJOUTER -->
+  <section id="t-add">
+    <h2>Ajouter des vidéos</h2>
+    <div class="sub">① Colle ce que l'influenceuse t'a envoyé sur WhatsApp pour l'identifier · ② dépose ses vidéos et liens · ③ vérifie et enregistre.</div>
+    <div class="card" id="whoCard">
+      <div class="grid2">
+        <div>
+          <label>1. Qui a envoyé ?</label>
+          <textarea id="who" style="min-height:120px" placeholder="Colle ici le message WhatsApp : lien de profil Instagram / TikTok / Facebook, nom, numéro, email…&#10;&#10;ex. Insaf korichi (@insaf_kr_) • Instagram profile&#10;https://www.instagram.com/insaf_kr_&#10;+213 795 …"></textarea>
+          <div class="row" style="margin-top:8px">
+            <select id="whoPick" style="width:auto;flex:1"></select>
+            <button class="btn pri" id="btnWho">Identifier</button>
+          </div>
+        </div>
+        <div id="whoResult"></div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <label>2. Fichiers vidéo</label>
+        <div class="drop" id="drop"><b>Glisse tes vidéos ici</b><br><span class="hint">ou clique pour choisir (.mp4, .mov…) · plusieurs à la fois</span></div>
+        <input type="file" id="fileIn" accept="video/*" multiple class="hide">
+      </div>
+      <div class="card">
+        <label>2. Liens de publication (un par ligne)</label>
+        <textarea id="links" placeholder="https://www.tiktok.com/@pseudo/video/7312345678901234567&#10;https://www.instagram.com/reel/C1AbCdEfGhI/&#10;https://www.facebook.com/reel/123456789"></textarea>
+        <div class="row" style="margin-top:10px"><span class="spacer"></span><button class="btn pri" id="btnLinks">Analyser les liens</button></div>
+      </div>
+    </div>
+
+    <div class="card" id="queueCard" style="display:none">
+      <div class="row" style="margin-bottom:10px">
+        <b id="qTitle">À ranger</b><span class="spacer"></span>
+        <span class="hint">Appliquer à tout :</span>
+        <select id="bulkInf" style="width:auto"></select>
+        <select id="bulkPlat" style="width:auto"></select>
+        <input id="bulkCamp" placeholder="Marque / campagne" style="width:170px">
+        <button class="btn sm" id="btnBulk">Appliquer</button>
+      </div>
+      <div class="scroll"><table class="qtable">
+        <thead><tr><th>Vidéo</th><th>Influenceuse</th><th>Plateforme</th><th>Format</th><th>Date</th><th>Marque / campagne</th><th>État</th><th></th></tr></thead>
+        <tbody id="qBody"></tbody>
+      </table></div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn" id="btnClear">Vider la liste</button><span class="spacer"></span>
+        <div>
+          <label style="display:flex;align-items:center;gap:6px;margin:0 0 4px;font-weight:500"><input type="checkbox" id="chkPlan" checked style="width:auto">
+            Liens → « Publié » dans PLANNING</label>
+          <label style="display:flex;align-items:center;gap:6px;margin:0;font-weight:500"><input type="checkbox" id="chkPlanFiles" style="width:auto">
+            Fichiers aussi (déjà publiés)</label>
+        </div>
+        <button class="btn pri" id="btnSave">Tout enregistrer</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- BIBLIOTHEQUE -->
+  <section id="t-lib" class="hide">
+    <h2>Bibliothèque</h2>
+    <div class="sub">Vidéos triées par influenceuse, puis par date (plus récente en premier).</div>
+    <div class="kpis" id="kpis"></div>
+    <div class="card row">
+      <select id="fInf" style="width:auto"></select>
+      <select id="fPlat" style="width:auto"></select>
+      <select id="fMonth" style="width:auto"></select>
+      <input id="fSearch" placeholder="Rechercher (campagne, fichier…)" style="width:220px">
+      <span class="spacer"></span><button class="btn" id="btnReload">Actualiser</button>
+    </div>
+    <div id="libList"></div>
+  </section>
+
+  <!-- INFLUENCEUSES -->
+  <section id="t-inf" class="hide">
+    <div class="row"><div><h2>Influenceuses</h2><div class="sub">Comptes Instagram / TikTok / Facebook utilisés pour reconnaître les vidéos.</div></div>
+      <span class="spacer"></span><button class="btn pri" id="btnNewInf">+ Nouvelle influenceuse</button></div>
+    <div class="cards" id="infCards"></div>
+  </section>
+
+  <footer>Les fichiers sont rangés dans Drive : Influenceuse / Plateforme / Mois. Les liens sont enregistrés dans l'onglet VIDEOS.</footer>
+</div>
+
+<div class="modal" id="mInf"><div class="card">
+  <h2 style="font-size:20px;margin-bottom:14px">Nouvelle influenceuse</h2>
+  <div id="mForm"></div>
+  <div class="row"><span class="spacer"></span><button class="btn" id="nCancel">Annuler</button><button class="btn pri" id="nSave">Enregistrer</button></div>
+</div></div>
+<div class="modal" id="mPw"><div class="card" style="max-width:380px">
+  <h2 style="font-size:20px;margin-bottom:6px">InfluenceTrack · Vidéos</h2>
+  <div class="sub">Entre le mot de passe de l'appli.</div>
+  <input id="pwIn" type="password" autocomplete="current-password" placeholder="Mot de passe">
+  <div class="row" style="margin-top:12px"><span class="hint" id="pwMsg" style="color:var(--err)"></span><span class="spacer"></span>
+    <button class="btn pri" id="pwGo">Entrer</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+
+(function () {
+  function show(msg) {
+    var b = document.getElementById('jsErr');
+    if (!b) {
+      b = document.createElement('div'); b.id = 'jsErr';
+      b.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99;background:#b91c1c;color:#fff;padding:10px 14px;font:13px monospace;white-space:pre-wrap';
+      document.body.appendChild(b);
+    }
+    b.textContent += (b.textContent ? '\n' : 'ERREUR (envoie une capture \u00e0 Claude) :\n') + msg;
+  }
+  window.addEventListener('error', function (e) { show((e.message || e) + '  [ligne ' + e.lineno + ':' + e.colno + ']'); });
+  window.addEventListener('unhandledrejection', function (e) { var r = e.reason; show('Promesse : ' + ((r && (r.message || r.stack)) || r)); });
+  window.__jsOk = false;
+  setTimeout(function () {
+    if (window.__jsOk) return;
+    show('Le script principal ne s\'est pas lanc\u00e9 (navigateur : ' + navigator.userAgent + ')');
+  }, 4000);
+})();
+</script>
+<script>
+
+const PLATFORMS = ['Instagram', 'TikTok', 'Facebook', 'YouTube', 'Autre'];
+const FORMATS = ['Reel', 'Story', 'Post', 'Vid\u00e9o', 'Live', 'Autre'];
+const IG_ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+const IG_EPOCH = BigInt('1314220021721');
+
+function sane(ms) { return ms > Date.UTC(2010, 0, 1) && ms < Date.now() + 2 * 864e5 ? new Date(ms) : null; }
+function ttIdToDate(id) { try { return sane(Number(BigInt(id) >> BigInt(32)) * 1000); } catch (e) { return null; } }
+function igIdToDate(id) { try { return sane(Number((BigInt(id) >> BigInt(23)) + IG_EPOCH)); } catch (e) { return null; } }
+function igCodeToId(code) {
+  let id = BigInt(0);
+  for (const c of code.slice(0, 11)) { const i = IG_ALPHA.indexOf(c); if (i < 0) return null; id = id * BigInt(64) + BigInt(i); }
+  return id;
+}
+function ymd(d) { return d ? d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') : ''; }
+function normHandle(s) { return String(s || '').toLowerCase().replace(/^@/, '').replace(/[^a-z0-9._]/g, ''); }
+
+function handleFromProfile(v) {
+  v = String(v || '').trim();
+  if (!v) return '';
+  if (!/[\x2f]|\.com/.test(v)) return normHandle(v);
+  try {
+    const u = new URL(/^https?:/i.test(v) ? v : 'https:\x2f\x2f' + v);
+    const seg = u.pathname.split('\x2f').filter(Boolean);
+    if (!seg.length) return '';
+    if (seg[0] === 'profile.php') return u.searchParams.get('id') || '';
+    if (seg[0] === 'people' && seg[2]) return seg[2];
+    return normHandle(seg[0]);
+  } catch (e) { return ''; }
+}
+
+function parseLink(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return null;
+  let u;
+  try { u = new URL(/^https?:\x2f\x2f/i.test(s) ? s : 'https:\x2f\x2f' + s); } catch (e) { return null; }
+  if (!/\./.test(u.hostname)) return null;
+  const host = u.hostname.toLowerCase();
+  const seg = u.pathname.split('\x2f').filter(Boolean);
+  const r = { url: u.origin + u.pathname + (/facebook|youtube/.test(host) ? u.search : ''), platform: 'Autre', format: 'Vid\u00e9o', handle: '', postId: '', date: null };
+
+  if (/(^|\.)tiktok\.com$/.test(host)) {
+    r.platform = 'TikTok';
+    if (seg[0] && seg[0][0] === '@') r.handle = normHandle(seg[0]);
+    const i = seg.findIndex(x => x === 'video' || x === 'photo');
+    if (i >= 0 && /^\d{15,}$/.test(seg[i + 1] || '')) {
+      r.postId = seg[i + 1]; r.date = ttIdToDate(r.postId);
+      if (seg[i] === 'photo') r.format = 'Post';
+    } else if (/^(vm|vt)\./.test(host)) r.postId = seg[0] || '';
+  } else if (/(^|\.)instagram\.com$/.test(host)) {
+    r.platform = 'Instagram';
+    const kinds = { p: 'Post', reel: 'Reel', reels: 'Reel', tv: 'Vid\u00e9o' };
+    let p = seg;
+    if (p[0] === 'stories') {
+      r.format = 'Story'; r.handle = normHandle(p[1]);
+      if (/^\d+$/.test(p[2] || '')) { r.postId = p[2]; r.date = igIdToDate(p[2]); }
+    } else {
+      if (p[0] && !kinds[p[0]] && kinds[p[1]]) { r.handle = normHandle(p[0]); p = p.slice(1); }
+      if (kinds[p[0]] && p[1]) {
+        r.format = kinds[p[0]]; r.postId = p[1];
+        const id = igCodeToId(p[1]); if (id) r.date = igIdToDate(id);
+      }
+    }
+  } else if (/(^|\.)(facebook\.com|fb\.com|fb\.watch)$/.test(host)) {
+    r.platform = 'Facebook';
+    if (/fb\.watch$/.test(host)) r.postId = seg[0] || '';
+    else if (seg[0] === 'reel') { r.format = 'Reel'; r.postId = seg[1] || ''; }
+    else if (seg[0] === 'watch') r.postId = u.searchParams.get('v') || '';
+    else if (seg[0] === 'share') { r.format = seg[1] === 'r' ? 'Reel' : seg[1] === 'v' ? 'Vid\u00e9o' : 'Post'; r.postId = seg[2] || seg[1] || ''; }
+    else if (seg[0] === 'story.php' || seg[0] === 'permalink.php') { r.format = 'Post'; r.postId = u.searchParams.get('story_fbid') || ''; }
+    else if (seg[0] === 'stories') { r.format = 'Story'; r.postId = seg[2] || seg[1] || ''; }
+    else if (seg.length) {
+      if (seg[0] !== 'people') r.handle = normHandle(seg[0]);
+      const i = seg.findIndex(x => /^(videos|posts|reel|reels)$/.test(x));
+      if (i >= 0) { r.format = /reel/.test(seg[i]) ? 'Reel' : seg[i] === 'posts' ? 'Post' : 'Vid\u00e9o'; r.postId = seg[i + 1] || ''; }
+    }
+  } else if (/(^|\.)(youtube\.com|youtu\.be)$/.test(host)) {
+    r.platform = 'YouTube';
+    r.format = seg[0] === 'shorts' ? 'Reel' : 'Vid\u00e9o';
+    r.postId = /youtu\.be$/.test(host) ? seg[0] : seg[0] === 'shorts' ? seg[1] : (u.searchParams.get('v') || '');
+    if (seg[0] && seg[0][0] === '@') r.handle = normHandle(seg[0]);
+  }
+  return r;
+}
+
+function parseFileName(name, lastModified) {
+  const n = String(name).toLowerCase();
+  const r = { platform: '', format: '', date: null, dateSource: '' };
+  if (/tiktok|snaptik|ssstik|musicaldown|tikmate|\btt[_\-. ]/.test(n)) r.platform = 'TikTok';
+  else if (/insta|igram|snapinsta|\big[_\-. ]/.test(n)) r.platform = 'Instagram';
+  else if (/facebook|fdown|\bfb[_\-. ]/.test(n)) r.platform = 'Facebook';
+  else if (/youtube|\byt[_\-. ]/.test(n)) r.platform = 'YouTube';
+  if (/stor(y|ies)/.test(n)) r.format = 'Story'; else if (/reel/.test(n)) r.format = 'Reel'; else if (/live/.test(n)) r.format = 'Live';
+  const tt = n.match(/(?:^|\D)([67]\d{18})(?:\D|$)/);
+  if (tt) { const d = ttIdToDate(tt[1]); if (d) { r.date = d; r.dateSource = 'ID TikTok'; r.platform = r.platform || 'TikTok'; } }
+  if (!r.date) {
+    const m = n.match(/(20[12]\d)[-_.]?(0[1-9]|1[0-2])[-_.]?(0[1-9]|[12]\d|3[01])/);
+    if (m) { r.date = new Date(+m[1], +m[2] - 1, +m[3]); r.dateSource = 'nom du fichier'; }
+  }
+  if (!r.date && lastModified) { r.date = new Date(lastModified); r.dateSource = 'date du fichier'; }
+  return r;
+}
+
+const RESERVED = {
+  Instagram: ['p', 'reel', 'reels', 'tv', 'stories', 'explore', 'accounts', 'direct'],
+  Facebook: ['reel', 'watch', 'share', 'story.php', 'permalink.php', 'groups', 'events', 'photo', 'photo.php', 'videos', 'stories', 'marketplace', 'login'],
+  TikTok: [], YouTube: ['shorts', 'watch']
+};
+
+function parseProfile(raw) {
+  let u;
+  try { u = new URL(/^https?:\x2f\x2f/i.test(raw.trim()) ? raw.trim() : 'https:\x2f\x2f' + raw.trim()); } catch (e) { return null; }
+  const host = u.hostname.toLowerCase(), seg = u.pathname.split('\x2f').filter(Boolean);
+  if (/(^|\.)instagram\.com$/.test(host) && seg.length === 1 && !RESERVED.Instagram.includes(seg[0]))
+    return { platform: 'Instagram', handle: normHandle(seg[0]), url: 'https:\x2f\x2fwww.instagram.com\x2f' + normHandle(seg[0]) };
+  if (/(^|\.)tiktok\.com$/.test(host) && seg.length === 1 && seg[0][0] === '@')
+    return { platform: 'TikTok', handle: normHandle(seg[0]), url: 'https:\x2f\x2fwww.tiktok.com\x2f@' + normHandle(seg[0]) };
+  if (/(^|\.)(facebook\.com|fb\.com)$/.test(host)) {
+    if (seg[0] === 'profile.php' && u.searchParams.get('id')) return { platform: 'Facebook', handle: u.searchParams.get('id'), url: 'https:\x2f\x2fwww.facebook.com\x2fprofile.php?id=' + u.searchParams.get('id') };
+    if (seg[0] === 'people' && seg[2]) return { platform: 'Facebook', handle: seg[2], url: u.origin + u.pathname };
+    if (seg.length === 1 && !RESERVED.Facebook.includes(seg[0])) return { platform: 'Facebook', handle: normHandle(seg[0]), url: 'https:\x2f\x2fwww.facebook.com\x2f' + seg[0] };
+  }
+  if (/(^|\.)youtube\.com$/.test(host) && seg.length === 1 && seg[0][0] === '@')
+    return { platform: 'YouTube', handle: normHandle(seg[0]), url: 'https:\x2f\x2fwww.youtube.com\x2f' + seg[0] };
+  return null;
+}
+function toNum(s) {
+  const m = String(s).replace(/\s/g, '').match(/^([\d.,]+)([kKmM]?)$/);
+  if (!m) return '';
+  let n = parseFloat(m[1].replace(/,(?=\d{3}\b)/g, '').replace(',', '.'));
+  if (/k/i.test(m[2])) n *= 1e3; if (/m/i.test(m[2])) n *= 1e6;
+  return Math.round(n);
+}
+function cleanName(s) {
+  return String(s).split(/\s*\|\|?\s{0,}/)[0].replace(/[^\p{L}\p{M}\s'.-]/gu, ' ').replace(/\s+/g, ' ').trim();
+}
+function digits(p) { return String(p || '').replace(/\D/g, '').slice(-9); }
+
+function parseIdentity(text) {
+  const id = { name: '', pseudo: '', phone: '', whatsapp: '', email: '', city: '', ig: '', tiktok: '', fb: '', other: '', niche: '', followers: '', posts: [] };
+  const urls = String(text).match(/(https?:\x2f\x2f|www\.)[^\s<>"']+/gi) || [];
+  urls.forEach(u => {
+    const p = parseProfile(u);
+    if (p) {
+      const k = { Instagram: 'ig', TikTok: 'tiktok', Facebook: 'fb' }[p.platform];
+      if (k && !id[k]) id[k] = p.url; else if (!k && !id.other) id.other = p.url;
+      if (!id.pseudo && p.platform !== 'Facebook') id.pseudo = p.handle;
+      return;
+    }
+    const r = parseLink(u);
+    if (r && r.platform !== 'Autre') {
+      id.posts.push(u);
+      if (r.handle && r.platform === 'TikTok' && !id.tiktok) id.tiktok = 'https:\x2f\x2fwww.tiktok.com\x2f@' + r.handle;
+      if (r.handle && r.platform === 'Instagram' && !id.ig) id.ig = 'https:\x2f\x2fwww.instagram.com\x2f' + r.handle;
+    }
+  });
+  const rest = String(text).replace(/(https?:\x2f\x2f|www\.)[^\s<>"']+/gi, ' ');
+  const em = rest.match(/[\w.+-]+@[\w-]+\.[a-z]{2,}/i); if (em) id.email = em[0];
+  const ph = rest.match(/(?:\+|00)?\d[\d \u00a0.\-]{7,}\d/);
+  if (ph && ph[0].replace(/\D/g, '').length >= 9) { id.phone = ph[0].replace(/[^\d+]/g, ''); id.whatsapp = id.phone; }
+
+  const pv = rest.match(/^\s*(.+?)\s*\(@([\w.]+)\)\s*[\u2022|\u00b7\-]\s*(Instagram|TikTok)/mi);
+  if (pv) {
+    id.name = cleanName(pv[1]); const h = normHandle(pv[2]); id.pseudo = id.pseudo || h;
+    if (/insta/i.test(pv[3]) && !id.ig) id.ig = 'https:\x2f\x2fwww.instagram.com\x2f' + h;
+    if (/tiktok/i.test(pv[3]) && !id.tiktok) id.tiktok = 'https:\x2f\x2fwww.tiktok.com\x2f@' + h;
+  }
+  const fl = rest.match(/([\d.,]+\s?[KkMm]?)\s*(followers|abonn\u00e9s|abonnes)/i); if (fl) id.followers = toNum(fl[1]);
+  if (!id.name) {
+    const line = rest.split(/\n/).map(l => l.trim()).find(l => /\p{L}{2}/u.test(l) && l.length < 60 && !/@|followers|abonn|transf|ouvrir|enregistrer|\d{4}/i.test(l));
+    if (line) id.name = cleanName(line);
+  }
+  return id;
+}
+
+function matchIdentity(list, id) {
+  const hs = { Instagram: handleFromProfile(id.ig), TikTok: handleFromProfile(id.tiktok), Facebook: handleFromProfile(id.fb) };
+  for (const p of Object.keys(hs)) if (hs[p]) { const m = list.find(i => i.handles[p] === hs[p]); if (m) return m; }
+  const ps = normHandle(id.pseudo);
+  if (ps) { const m = list.find(i => normHandle(i.pseudo) === ps || Object.values(i.handles).includes(ps)); if (m) return m; }
+  const d = digits(id.phone);
+  if (d.length === 9) { const m = list.find(i => digits(i.phone) === d || digits(i.whatsapp) === d); if (m) return m; }
+  const n = cleanName(id.name).toLowerCase();
+  if (n.length > 3) { const m = list.find(i => cleanName(i.name).toLowerCase() === n); if (m) return m; }
+  return null;
+}
+
+function matchInfluencer(list, handle, platform, text) {
+  const h = normHandle(handle);
+  if (h) {
+    const exact = list.find(i => i.handles[platform] === h);
+    if (exact) return exact;
+    const any = list.find(i => Object.values(i.handles).includes(h) || normHandle(i.pseudo) === h);
+    if (any) return any;
+  }
+  if (text) {
+    const t = String(text).toLowerCase();
+    let best = null, len = 0;
+    list.forEach(i => {
+      [...Object.values(i.handles), normHandle(i.pseudo)].forEach(k => {
+        if (k && k.length >= 3 && k.length > len && t.includes(k)) { best = i; len = k.length; }
+      });
+    });
+    return best;
+  }
+  return null;
+}
+
+const S = { infs: [], videos: [], queue: [], seq: 0, busy: false };
+
+const Mock = (() => {
+  const infs = [
+    { id: 'INF-001', name: 'Sara Benali', pseudo: 'sara.style', ig: 'https:\x2f\x2finstagram.com\x2fsara.style', tiktok: 'https:\x2f\x2ftiktok.com\x2f@sarastyle', fb: '' },
+    { id: 'INF-002', name: 'Lina Haddad', pseudo: 'lina_beauty', ig: 'https:\x2f\x2finstagram.com\x2flina_beauty', tiktok: 'https:\x2f\x2ftiktok.com\x2f@lina_beauty', fb: 'https:\x2f\x2ffacebook.com\x2flinabeauty' }];
+  const videos = [
+    { id: 'VID-0001', date: '2026-11-02', influencerId: 'INF-001', influencer: 'sara.style', platform: 'TikTok', format: 'Vid\u00e9o', source: 'Lien', postUrl: 'https:\x2f\x2fwww.tiktok.com\x2f@sarastyle\x2fvideo\x2f7312345678901234567', fileUrl: '', campaign: 'Marque X' },
+    { id: 'VID-0002', date: '2026-10-15', influencerId: 'INF-001', influencer: 'sara.style', platform: 'Instagram', format: 'Reel', source: 'Fichier', postUrl: '', fileUrl: '#', fileName: '2026-10-15_sara.style_Instagram_Reel.mp4', campaign: '' },
+    { id: 'VID-0003', date: '2026-11-10', influencerId: 'INF-002', influencer: 'lina_beauty', platform: 'Facebook', format: 'Reel', source: 'Lien', postUrl: 'https:\x2f\x2ffacebook.com\x2freel\x2f1', fileUrl: '', campaign: 'Marque Y' }];
+  const wait = v => new Promise(r => setTimeout(() => r(v), 250));
+  let n = 3;
+  return {
+    getData: () => wait({ influencers: infs, videos, sheetUrl: '#', folderUrl: '#' }),
+    addInfluencer: d => { const i = Object.assign({ id: 'INF-00' + (infs.length + 1) }, d); infs.push(i); return wait(i); },
+    updateInfluencer: (id, d) => { const i = infs.find(x => x.id === id); Object.keys(d).forEach(k => { if (!i[k]) i[k] = d[k]; }); return wait(Object.assign({}, i)); },
+    prepareUpload: m => wait({ folderId: 'x', fileName: m.date + '_' + m.platform + '.mp4', key: 'k', token: 'mock' }),
+    registerVideo: r => { if (r.source === 'Lien' && videos.some(v => v.postUrl === r.postUrl)) return wait({ duplicate: true });
+      const inf = infs.find(i => i.id === r.influencerId); n++;
+      videos.push(Object.assign({}, r, { id: 'VID-000' + n, influencer: inf.pseudo || inf.name, fileUrl: r.fileId ? '#' : '', pubId: r.planning ? 'PUB-00' + n : '' }));
+      return wait({ id: 'VID-000' + n, pubId: r.planning ? 'PUB-00' + n : '', planMode: r.planning ? 'cr\u00e9\u00e9' : '' }); },
+    deleteVideo: id => { const i = videos.findIndex(v => v.id === id); if (i >= 0) videos.splice(i, 1); return wait(true); }
+  };
+})();
+const IS_GAS = !!(window.google && google.script && google.script.run);
+
+const API_URL = 'https:\x2f\x2fscript.google.com\x2fmacros\x2fs\x2fAKfycbxRL6ONk9D8b5ZJjrGQ7pAagD7u77mkKG9bDWubBtQOSmgE7P7KBcLhAcQ-M5FD6A3eUg\x2fexec';
+const IS_API = !IS_GAS && /^https?:$/.test(location.protocol);
+const ONLINE = IS_GAS || IS_API;
+const PW_KEY = 'itv_pw';
+S.pw = (() => { try { return localStorage.getItem(PW_KEY) || ''; } catch (e) { return ''; } })();
+function pwError(err) {
+  if (/MOT_DE_PASSE/.test((err && err.message) || err)) { askPassword(true); return new Error('Mot de passe requis'); }
+  return err instanceof Error ? err : new Error(String(err));
+}
+function api(fn, ...args) {
+  if (!ONLINE) return fn === 'checkLogin' ? Promise.resolve(true) : Mock[fn](...args);
+  if (IS_API) {
+    return fetch(API_URL, { method: 'POST', credentials: 'omit', redirect: 'follow',
+      body: JSON.stringify({ fn, pw: S.pw, args }) })
+      .then(r => { if (!r.ok) throw new Error('Serveur : ' + r.status); return r.json(); })
+      .then(d => { if (!d.ok) throw pwError(d.error); return d.result; });
+  }
+  return new Promise((res, rej) => google.script.run.withSuccessHandler(res)
+    .withFailureHandler(err => rej(pwError(err)))[fn](S.pw, ...args));
+}
+
+function askPassword(wrong) {
+  try { localStorage.removeItem(PW_KEY); } catch (e) { }
+  $('#pwMsg').textContent = wrong ? 'Mot de passe incorrect ou expir\u00e9.' : '';
+  $('#mPw').classList.add('on'); $('#pwIn').value = ''; $('#pwIn').focus();
+}
+async function submitPassword() {
+  const v = $('#pwIn').value.trim();
+  if (!v) return;
+  S.pw = v; $('#pwGo').disabled = true; $('#pwMsg').textContent = 'V\u00e9rification\u2026';
+  try {
+    await api('checkLogin');
+    try { localStorage.setItem(PW_KEY, v); } catch (e) { }
+    $('#mPw').classList.remove('on');
+    await start();
+  } catch (e) { if ($('#mPw').classList.contains('on')) $('#pwMsg').textContent = 'Mot de passe incorrect.'; }
+  $('#pwGo').disabled = false;
+}
+
+function setInfs(list) {
+  S.infs = list.map(i => Object.assign(i, { handles: { Instagram: handleFromProfile(i.ig), TikTok: handleFromProfile(i.tiktok), Facebook: handleFromProfile(i.fb) } }))
+    .sort((a, b) => label(a).localeCompare(label(b)));
+}
+function label(i) { return i.pseudo || i.name || i.id; }
+
+async function load() {
+  const d = await api('getData');
+  setInfs(d.influencers); S.videos = d.videos;
+  $('#lnkSheet').href = d.sheetUrl; $('#lnkFolder').href = d.folderUrl;
+  $('#conn').textContent = ONLINE ? '\u25cf Sheets connect\u00e9' : '\u25cf Mode aper\u00e7u (donn\u00e9es fictives)';
+  renderAll();
+}
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function toast(msg, ms = 2600) { const t = $('#toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms); }
+function opts(list, sel, first) { return (first ? `<option value="">${first}<\x2foption>` : '') + list.map(o => { const [v, l] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}"${v === sel ? ' selected' : ''}>${esc(l)}<\x2foption>`; }).join(''); }
+function infOpts(sel, first = '\u2014 Choisir \u2014') { return opts(S.infs.map(i => [i.id, label(i)]), sel, first) + '<option value="__new">+ Nouvelle influenceuse\u2026<\x2foption>'; }
+function fmtDate(s) { if (!s) return ''; const [y, m, d] = s.split('-'); return `${d}\x2f${m}\x2f${y}`; }
+function monthLabel(s) { const [y, m] = s.split('-'); return new Date(+y, +m - 1, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }); }
+
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => showTab(t.dataset.t));
+function showTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.t === name));
+  ['add', 'lib', 'inf'].forEach(n => $('#t-' + n).classList.toggle('hide', n !== name));
+}
+
+function addFiles(files) {
+  [...files].forEach(f => {
+    if (!/^video\x2f/.test(f.type) && !/\.(mp4|mov|m4v|webm|avi|mkv|3gp)$/i.test(f.name)) return;
+    const p = parseFileName(f.name, f.lastModified);
+    const inf = matchInfluencer(S.infs, '', p.platform, f.name);
+    const infId = inf ? inf.id : S.lot;
+    S.queue.push({ qid: ++S.seq, kind: 'file', file: f, name: f.name, size: f.size,
+      influencerId: infId, platform: p.platform || defaultPlatform(infId), format: p.format || 'Vid\u00e9o',
+      date: ymd(p.date), dateSrc: p.dateSource, campaign: '', status: 'pending', msg: '', pct: 0 });
+  });
+  renderQueue();
+}
+
+function defaultPlatform(infId) {
+  const inf = S.infs.find(i => i.id === infId);
+  if (!inf) return '';
+  const known = Object.keys(inf.handles).filter(p => inf.handles[p]);
+  return known.length === 1 ? known[0] : '';
+}
+function addLinks() {
+  const lines = $('#links').value.split(/\s+/).filter(Boolean);
+  let bad = 0;
+  const profiles = [];
+  lines.forEach(l => {
+    if (parseProfile(l)) { profiles.push(l); return; }
+    const r = parseLink(l);
+    if (!r) { bad++; return; }
+    if (S.queue.some(q => q.kind === 'link' && q.url === r.url)) return;
+    const inf = matchInfluencer(S.infs, r.handle, r.platform, '');
+    S.queue.push({ qid: ++S.seq, kind: 'link', url: r.url, name: r.url, postId: r.postId, handle: r.handle,
+      influencerId: inf ? inf.id : S.lot, platform: r.platform, format: r.format, date: ymd(r.date),
+      dateSrc: r.date ? 'lien' : '', campaign: '', status: 'pending', msg: '' });
+  });
+  $('#links').value = '';
+  if (bad) toast(bad + ' ligne(s) ignor\u00e9e(s) : lien non reconnu');
+  if (profiles.length) {
+    $('#who').value = profiles.join('\n'); identify();
+    toast('Lien de profil \u2192 influenceuse identifi\u00e9e \u00e0 l\'\u00e9tape 1');
+  }
+  renderQueue();
+}
+
+function renderQueue() {
+  $('#queueCard').style.display = S.queue.length ? '' : 'none';
+  const pending = S.queue.filter(q => q.status !== 'done').length;
+  $('#qTitle').textContent = `\u00c0 ranger (${pending} \x2f ${S.queue.length})`;
+  $('#bulkInf').innerHTML = infOpts('', 'Influenceuse\u2026');
+  $('#bulkPlat').innerHTML = opts(PLATFORMS, '', 'Plateforme\u2026');
+  $('#qBody').innerHTML = S.queue.map(q => {
+    const lock = q.status === 'done' || q.status === 'uploading' ? 'disabled' : '';
+    const st = { pending: '', uploading: `<span class="st">Envoi ${q.pct || 0}%<\x2fspan><div class="bar"><i style="width:${q.pct || 0}%"><\x2fi><\x2fdiv>`,
+      done: '<span class="st ok">\u2713 Rang\u00e9e<\x2fspan>' + (q.pubId ? `<div class="hint" title="Ligne PLANNING">${esc(q.pubId)} \u00b7 ${{ 'li\u00e9': 'pr\u00e9vue \u2192 publi\u00e9e', 'cr\u00e9\u00e9': 'ajout\u00e9e', 'compl\u00e9t\u00e9': 'lien ajout\u00e9' }[q.planMode] || ''}${q.collab ? ' \u00b7 contrat ' + esc(q.collab) : ''}<\x2fdiv>` : ''), dup: '<span class="st warn">D\u00e9j\u00e0 enregistr\u00e9e<\x2fspan>', error: `<span class="st err" title="${esc(q.msg)}">Erreur<\x2fspan>` }[q.status];
+    const who = q.kind === 'link' && q.handle && !q.influencerId ? `<div class="hint">@${esc(q.handle)} inconnu<\x2fdiv>` : '';
+    return `<tr data-q="${q.qid}">
+      <td><span class="name" title="${esc(q.name)}">${q.kind === 'file' ? '\ud83c\udfac ' : '\ud83d\udd17 '}${esc(q.name)}<\x2fspan>
+          <span class="hint">${q.kind === 'file' ? (q.size / 1048576).toFixed(1) + ' Mo' : ''}<\x2fspan><\x2ftd>
+      <td><select data-k="influencerId" ${lock}>${infOpts(q.influencerId)}<\x2fselect>${who}<\x2ftd>
+      <td><select data-k="platform" ${lock}>${opts(PLATFORMS, q.platform, '\u2014')}<\x2fselect><\x2ftd>
+      <td><select data-k="format" ${lock}>${opts(FORMATS, q.format)}<\x2fselect><\x2ftd>
+      <td><input type="date" data-k="date" value="${q.date}" ${lock}>${q.dateSrc ? `<div class="hint">via ${esc(q.dateSrc)}<\x2fdiv>` : ''}<\x2ftd>
+      <td><input data-k="campaign" value="${esc(q.campaign)}" ${lock}><\x2ftd>
+      <td style="min-width:110px">${st || ''}${q.status === 'error' ? `<div class="hint">${esc(q.msg)}<\x2fdiv>` : ''}<\x2ftd>
+      <td>${q.status !== 'uploading' ? '<button class="btn sm" data-del>\u2715<\x2fbutton>' : ''}<\x2ftd><\x2ftr>`;
+  }).join('');
+}
+
+$('#qBody').addEventListener('change', async e => {
+  const tr = e.target.closest('tr'), k = e.target.dataset.k; if (!tr || !k) return;
+  const q = S.queue.find(x => x.qid == tr.dataset.q);
+  if (k === 'influencerId' && e.target.value === '__new') {
+    const inf = await newInfluencer(q.kind === 'link' ? { [q.platform]: q.handle } : {});
+    q.influencerId = inf ? inf.id : ''; renderQueue(); return;
+  }
+  q[k] = e.target.value;
+  if (q.status === 'error' || q.status === 'dup') { q.status = 'pending'; renderQueue(); }
+});
+$('#qBody').addEventListener('click', e => {
+  if (!e.target.hasAttribute('data-del')) return;
+  const id = e.target.closest('tr').dataset.q;
+  S.queue = S.queue.filter(q => q.qid != id); renderQueue();
+});
+$('#btnBulk').onclick = async () => {
+  let inf = $('#bulkInf').value; const plat = $('#bulkPlat').value, camp = $('#bulkCamp').value.trim();
+  if (inf === '__new') { const n = await newInfluencer(); inf = n ? n.id : ''; }
+  S.queue.filter(q => q.status !== 'done' && q.status !== 'uploading').forEach(q => {
+    if (inf) q.influencerId = inf; if (plat) q.platform = plat; if (camp) q.campaign = camp;
+  });
+  renderQueue();
+};
+$('#btnClear').onclick = () => { if (!S.busy) { S.queue = []; renderQueue(); } };
+
+$('#btnSave').onclick = async () => {
+  if (S.busy) return;
+  const todo = S.queue.filter(q => q.status === 'pending' || q.status === 'error');
+  const missing = todo.filter(q => !q.influencerId || !q.platform || !q.date);
+  if (missing.length) { toast(`Compl\u00e8te l'influenceuse, la plateforme et la date (${missing.length} ligne(s))`, 3500); return; }
+  if (!todo.length) { toast('Rien \u00e0 enregistrer'); return; }
+  S.busy = true; $('#btnSave').disabled = true;
+  let ok = 0;
+  for (const q of todo) {
+    q.status = 'uploading'; q.pct = 0; q.msg = ''; renderQueue();
+    try {
+      const base = { influencerId: q.influencerId, platform: q.platform, format: q.format, date: q.date, campaign: q.campaign,
+        planning: q.kind === 'link' ? $('#chkPlan').checked : $('#chkPlanFiles').checked };
+      let r;
+      if (q.kind === 'link') {
+        r = await api('registerVideo', Object.assign(base, { source: 'Lien', postUrl: q.url, postId: q.postId }));
+      } else {
+        const prep = await api('prepareUpload', Object.assign({}, base, { originalName: q.name, size: q.size }));
+        if (prep.duplicate) { q.status = 'dup'; renderQueue(); continue; }
+        const fileId = await uploadToDrive(q, prep);
+        r = await api('registerVideo', Object.assign(base, { source: 'Fichier', fileId, key: prep.key }));
+      }
+      q.status = r.duplicate ? 'dup' : 'done';
+      q.pubId = r.pubId || ''; q.planMode = r.planMode || ''; q.collab = r.collab || '';
+      if (q.status === 'done') ok++;
+    } catch (err) { q.status = 'error'; q.msg = (err && err.message) || String(err); }
+    renderQueue();
+  }
+  S.busy = false; $('#btnSave').disabled = false;
+  toast(ok + ' vid\u00e9o(s) rang\u00e9e(s)');
+  load();
+};
+
+function uploadToDrive(q, prep) {
+  if (!ONLINE) return new Promise(res => { let p = 0; const t = setInterval(() => { p += 25; q.pct = p; renderQueue(); if (p >= 100) { clearInterval(t); res('mock'); } }, 150); });
+  return fetch('https:\x2f\x2fwww.googleapis.com\x2fupload\x2fdrive\x2fv3\x2ffiles?uploadType=resumable&fields=id&supportsAllDrives=true', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + prep.token, 'Content-Type': 'application\x2fjson; charset=UTF-8',
+      'X-Upload-Content-Type': q.file.type || 'video\x2fmp4', 'X-Upload-Content-Length': String(q.file.size) },
+    body: JSON.stringify({ name: prep.fileName, parents: [prep.folderId] })
+  }).then(r => {
+    if (!r.ok) return r.text().then(t => { throw new Error('Drive ' + r.status + ' ' + t.slice(0, 120)); });
+    const loc = r.headers.get('Location');
+    if (!loc) throw new Error('Session d\'envoi Drive refus\u00e9e');
+    return new Promise((res, rej) => {
+      const x = new XMLHttpRequest();
+      x.open('PUT', loc);
+      x.setRequestHeader('Content-Type', q.file.type || 'video\x2fmp4');
+      let last = 0;
+      x.upload.onprogress = e => { if (e.lengthComputable) { q.pct = Math.round(e.loaded / e.total * 100); if (q.pct - last >= 3) { last = q.pct; renderQueue(); } } };
+      x.onload = () => { if (x.status >= 200 && x.status < 300) res(JSON.parse(x.responseText).id); else rej(new Error('Drive ' + x.status)); };
+      x.onerror = () => rej(new Error('Connexion interrompue'));
+      x.send(q.file);
+    });
+  });
+}
+
+function renderLib() {
+  const fi = $('#fInf').value, fp = $('#fPlat').value, fm = $('#fMonth').value, fs = $('#fSearch').value.trim().toLowerCase();
+  const months = [...new Set(S.videos.map(v => (v.date || '').slice(0, 7)).filter(Boolean))].sort().reverse();
+  $('#fInf').innerHTML = opts(S.infs.map(i => [i.id, label(i)]), fi, 'Toutes les influenceuses');
+  $('#fPlat').innerHTML = opts(PLATFORMS, fp, 'Toutes les plateformes');
+  $('#fMonth').innerHTML = opts(months.map(m => [m, monthLabel(m)]), fm, 'Tous les mois');
+
+  const vids = S.videos.filter(v => (!fi || v.influencerId === fi) && (!fp || v.platform === fp) && (!fm || (v.date || '').startsWith(fm))
+    && (!fs || [v.campaign, v.fileName, v.postUrl, v.influencer, v.format].join(' ').toLowerCase().includes(fs)));
+
+  const plat = p => vids.filter(v => v.platform === p).length;
+  $('#kpis').innerHTML = [['Vid\u00e9os', vids.length], ['Instagram', plat('Instagram')], ['TikTok', plat('TikTok')], ['Facebook', plat('Facebook')],
+    ['Influenceuses', new Set(vids.map(v => v.influencerId)).size]].map(([l, n]) => `<div class="kpi"><span>${l}<\x2fspan><b>${n}<\x2fb><\x2fdiv>`).join('');
+
+  const groups = {};
+  vids.forEach(v => (groups[v.influencerId] = groups[v.influencerId] || []).push(v));
+  const ids = Object.keys(groups).sort((a, b) => (groups[a][0].influencer || '').localeCompare(groups[b][0].influencer || ''));
+  if (!ids.length) { $('#libList').innerHTML = '<div class="card empty">Aucune vid\u00e9o pour ces filtres.<\x2fdiv>'; return; }
+
+  $('#libList').innerHTML = ids.map(id => {
+    const list = groups[id].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    const inf = S.infs.find(i => i.id === id) || {};
+    const counts = PLATFORMS.map(p => [p, list.filter(v => v.platform === p).length]).filter(x => x[1]);
+    let month = '';
+    const rows = list.map(v => {
+      const m = (v.date || '').slice(0, 7), head = m !== month ? `<div class="month">${m ? monthLabel(m) : 'Sans date'}<\x2fdiv>` : '';
+      month = m;
+      return head + `<div class="vid">
+        <span class="d">${fmtDate(v.date)}<\x2fspan>
+        <span class="badge b-${esc(v.platform)}">${esc(v.platform)}<\x2fspan>
+        <span class="chip">${esc(v.format)}<\x2fspan>
+        ${v.campaign ? `<span class="chip">${esc(v.campaign)}<\x2fspan>` : ''}
+        ${v.pubId ? `<span class="chip" title="Ligne PLANNING">\u2713 ${esc(v.pubId)}<\x2fspan>` : ''}
+        <span class="spacer"><\x2fspan>
+        ${v.fileUrl ? `<a href="${esc(v.fileUrl)}" target="_blank">\u25b6 Fichier<\x2fa>` : ''}
+        ${v.postUrl ? `<a href="${esc(v.postUrl)}" target="_blank">\ud83d\udd17 Publication<\x2fa>` : ''}
+        <button class="btn sm" data-delv="${esc(v.id)}" title="Supprimer">\ud83d\uddd1<\x2fbutton><\x2fdiv>`;
+    }).join('');
+    return `<div class="card group"><div class="head"><h3>${esc(list[0].influencer || label(inf))}<\x2fh3><span class="hint">${esc(id)}<\x2fspan>
+      <span class="spacer"><\x2fspan>${counts.map(([p, n]) => `<span class="badge b-${p}">${p} \u00b7 ${n}<\x2fspan>`).join(' ')}<\x2fdiv>${rows}<\x2fdiv>`;
+  }).join('');
+}
+['#fInf', '#fPlat', '#fMonth'].forEach(s => $(s).onchange = renderLib);
+$('#fSearch').oninput = renderLib;
+$('#btnReload').onclick = () => load().then(() => toast('Actualis\u00e9'));
+$('#libList').addEventListener('click', async e => {
+  const id = e.target.dataset.delv; if (!id) return;
+  if (!confirm('Supprimer ' + id + ' ? Le fichier Drive ira dans la corbeille et la ligne PLANNING li\u00e9e sera remise comme avant.')) return;
+  await api('deleteVideo', id); S.videos = S.videos.filter(v => v.id !== id); renderAll(); toast('Supprim\u00e9e');
+});
+
+function renderInfs() {
+  $('#infCards').innerHTML = S.infs.length ? S.infs.map(i => {
+    const vids = S.videos.filter(v => v.influencerId === i.id);
+    const last = vids.map(v => v.date).sort().pop();
+    const h = Object.entries(i.handles).filter(x => x[1]).map(([p, v]) => `<div class="hint">${p} : @${esc(v)}<\x2fdiv>`).join('');
+    const counts = PLATFORMS.map(p => [p, vids.filter(v => v.platform === p).length]).filter(x => x[1]);
+    return `<div class="card icard" data-inf="${esc(i.id)}"><h3>${esc(label(i))}<\x2fh3><div class="id">${esc(i.id)}${i.name && i.pseudo ? ' \u00b7 ' + esc(i.name) : ''}<\x2fdiv>
+      <div style="margin-top:8px">${h || '<div class="hint">Aucun compte renseign\u00e9<\x2fdiv>'}<\x2fdiv>
+      <div class="counts"><span class="chip">${vids.length} vid\u00e9o(s)<\x2fspan>${counts.map(([p, n]) => `<span class="badge b-${p}">${p} \u00b7 ${n}<\x2fspan>`).join('')}<\x2fdiv>
+      ${last ? `<div class="hint" style="margin-top:8px">Derni\u00e8re : ${fmtDate(last)}<\x2fdiv>` : ''}<\x2fdiv>`;
+  }).join('') : '<div class="card empty">Aucune influenceuse. Ajoute-en une.<\x2fdiv>';
+}
+$('#infCards').addEventListener('click', e => {
+  const c = e.target.closest('[data-inf]'); if (!c) return;
+  renderLib(); $('#fInf').value = c.dataset.inf; renderLib(); showTab('lib');
+});
+
+const INF_FIELDS = [['name', 'Nom et pr\u00e9nom'], ['pseudo', 'Pseudo'], ['phone', 'T\u00e9l\u00e9phone'], ['whatsapp', 'WhatsApp'],
+  ['ig', 'Lien Instagram'], ['tiktok', 'Lien TikTok'], ['fb', 'Lien Facebook'], ['other', 'Autre r\u00e9seau'],
+  ['email', 'Email'], ['city', 'Ville'], ['niche', 'Sp\u00e9cialit\u00e9 \x2f niche'], ['followers', 'Abonn\u00e9s IG']];
+function infFormHtml(prefix, d = {}) {
+  return '<div class="fgrid">' + INF_FIELDS.map(([k, l]) =>
+    `<div class="f"><label>${l}<\x2flabel><input id="${prefix}_${k}" value="${esc(d[k] || '')}" class="${d[k] ? 'new' : ''}"><\x2fdiv>`).join('') + '<\x2fdiv>';
+}
+function readInfForm(prefix) { const d = {}; INF_FIELDS.forEach(([k]) => d[k] = $('#' + prefix + '_' + k).value.trim()); return d; }
+
+async function createInfluencer(d) {
+  if (!d.name && !d.pseudo) { toast('Indique au moins un nom ou un pseudo'); return null; }
+  const inf = await api('addInfluencer', d);
+  setInfs([...S.infs, inf]);
+  toast(label(inf) + ' ajout\u00e9e (' + inf.id + ')');
+  return inf;
+}
+
+let resolveInf = null;
+function newInfluencer(pre = {}) {
+  const d = {};
+  if (pre.Instagram) d.ig = 'https:\x2f\x2fwww.instagram.com\x2f' + pre.Instagram;
+  if (pre.TikTok) d.tiktok = 'https:\x2f\x2fwww.tiktok.com\x2f@' + pre.TikTok;
+  if (pre.Facebook) d.fb = 'https:\x2f\x2fwww.facebook.com\x2f' + pre.Facebook;
+  d.pseudo = pre.Instagram || pre.TikTok || pre.Facebook || '';
+  $('#mForm').innerHTML = infFormHtml('m', d);
+  $('#mInf').classList.add('on'); $('#m_name').focus();
+  return new Promise(r => resolveInf = r);
+}
+function closeInf(v) { $('#mInf').classList.remove('on'); if (resolveInf) resolveInf(v); resolveInf = null; }
+$('#nCancel').onclick = () => closeInf(null);
+$('#nSave').onclick = async () => {
+  $('#nSave').disabled = true;
+  try {
+    const inf = await createInfluencer(readInfForm('m'));
+    if (inf) { rematchQueue(); renderAll(); closeInf(inf); }
+  } catch (e) { toast('Erreur : ' + (e.message || e)); }
+  $('#nSave').disabled = false;
+};
+$('#btnNewInf').onclick = () => newInfluencer();
+
+S.lot = ''; S.who = null;
+function rematchQueue() {
+  S.queue.filter(q => !q.influencerId && q.status === 'pending').forEach(q => {
+    const m = matchInfluencer(S.infs, q.handle, q.platform, q.kind === 'file' ? q.name : '');
+    q.influencerId = m ? m.id : S.lot;
+    if (q.kind === 'file' && !q.platform) q.platform = defaultPlatform(q.influencerId);
+  });
+}
+function setLot(id) {
+  S.lot = id || '';
+  rematchQueue();
+  renderWho(); renderQueue();
+}
+function identify() {
+  const text = $('#who').value;
+  if (!text.trim()) { toast('Colle d\'abord le message WhatsApp'); return; }
+  const id = parseIdentity(text);
+  const m = matchIdentity(S.infs, id);
+  S.who = { data: id, match: m };
+  if (id.posts.length) { $('#links').value = id.posts.join('\n'); addLinks(); }
+  if (m) setLot(m.id); else { S.lot = ''; renderWho(); }
+}
+
+function missingFields(inf, d) {
+  return INF_FIELDS.filter(([k]) => d[k] && !String(inf[k] || '').trim()).map(([k, l]) => [k, l, d[k]]);
+}
+function renderWho() {
+  $('#whoPick').innerHTML = opts(S.infs.map(i => [i.id, label(i) + (i.name && i.pseudo ? ' \u00b7 ' + i.name : '')]), S.lot, 'ou choisis une influenceuse existante\u2026');
+  const box = $('#whoResult');
+  const inf = S.infs.find(i => i.id === S.lot);
+  if (inf) {
+    const miss = S.who && S.who.match && S.who.match.id === inf.id ? missingFields(inf, S.who.data) : [];
+    const hs = Object.entries(inf.handles).filter(x => x[1]).map(([p, h]) => `<span class="badge b-${p}">@${esc(h)}<\x2fspan>`).join(' ');
+    box.innerHTML = `<div class="who-ok"><div class="row"><h3>\u2713 ${esc(label(inf))}<\x2fh3><span class="hint">${esc(inf.id)}<\x2fspan><span class="spacer"><\x2fspan>
+        <button class="btn sm" id="whoChange">Changer<\x2fbutton><\x2fdiv>
+      <div class="hint">${esc(inf.name || '')}${inf.phone ? ' \u00b7 ' + esc(inf.phone) : ''}<\x2fdiv><div style="margin:6px 0">${hs}<\x2fdiv>
+      <div class="lot">Les vid\u00e9os ajout\u00e9es maintenant lui seront attribu\u00e9es<\x2fdiv>
+      ${miss.length ? `<div style="margin-top:10px"><div class="hint">Nouvelles infos trouv\u00e9es dans le message :<\x2fdiv>
+        ${miss.map(([k, l, v]) => `<div><b>${l}<\x2fb> : ${esc(v)}<\x2fdiv>`).join('')}
+        <button class="btn sm pri" id="whoComplete" style="margin-top:6px">Compl\u00e9ter sa fiche<\x2fbutton><\x2fdiv>` : ''}<\x2fdiv>`;
+    $('#whoChange').onclick = () => { S.who = null; setLot(''); };
+    if (miss.length) $('#whoComplete').onclick = async () => {
+      const patch = {}; miss.forEach(([k, , v]) => patch[k] = v);
+      try {
+        const upd = await api('updateInfluencer', inf.id, patch);
+        setInfs(S.infs.map(i => i.id === upd.id ? upd : i));
+        S.who.match = upd; toast('Fiche compl\u00e9t\u00e9e'); renderAll();
+      } catch (e) { toast('Erreur : ' + (e.message || e)); }
+    };
+  } else if (S.who) {
+    box.innerHTML = `<label>Nouvelle influenceuse \u2014 v\u00e9rifie et compl\u00e8te<\x2flabel>${infFormHtml('w', S.who.data)}
+      <div class="row"><span class="spacer"><\x2fspan><button class="btn" id="whoCancel">Annuler<\x2fbutton><button class="btn pri" id="whoCreate">Cr\u00e9er et utiliser<\x2fbutton><\x2fdiv>`;
+    $('#whoCancel').onclick = () => { S.who = null; renderWho(); };
+    $('#whoCreate').onclick = async () => {
+      $('#whoCreate').disabled = true;
+      try { const inf = await createInfluencer(readInfForm('w')); if (inf) { S.who = null; setLot(inf.id); renderAll(); } }
+      catch (e) { toast('Erreur : ' + (e.message || e)); }
+      if ($('#whoCreate')) $('#whoCreate').disabled = false;
+    };
+  } else {
+    box.innerHTML = `<div class="hint" style="padding-top:26px">Colle le message de l'influenceuse puis clique <b>Identifier<\x2fb> :
+      je cherche son nom, son pseudo, ses comptes Instagram \x2f TikTok \x2f Facebook et son num\u00e9ro.<br><br>
+      Si elle existe d\u00e9j\u00e0, elle est reconnue ; sinon sa fiche est pr\u00e9-remplie.<br>
+      Ensuite, toutes les vid\u00e9os que tu d\u00e9poses lui sont attribu\u00e9es.<\x2fdiv>`;
+  }
+}
+$('#btnWho').onclick = identify;
+$('#whoPick').onchange = e => { S.who = null; setLot(e.target.value); };
+
+const drop = $('#drop');
+drop.onclick = () => $('#fileIn').click();
+$('#fileIn').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
+['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+$('#btnLinks').onclick = addLinks;
+window.addEventListener('beforeunload', e => { if (S.busy) { e.preventDefault(); e.returnValue = ''; } });
+
+function renderAll() { renderWho(); renderQueue(); renderLib(); renderInfs(); }
+const MULTI = `<div class="card" style="border-color:#f3c27a;background:#fff8ec">
+  <b>L'appli n'arrive pas \u00e0 se connecter \u00e0 ta base.<\x2fb><br>
+  C'est presque toujours parce que ce navigateur est connect\u00e9 \u00e0 <b>plusieurs comptes Google<\x2fb> :
+  Google envoie alors les demandes avec le mauvais compte.<br><br>
+  \u2705 Solution : ouvre l'appli dans une <b>fen\u00eatre de navigation priv\u00e9e<\x2fb> (Ctrl+Maj+N) ou un <b>profil Chrome<\x2fb>
+  o\u00f9 seul le compte propri\u00e9taire de l'appli est connect\u00e9.<\x2fdiv>`;
+function showMulti(err) {
+  $('#conn').textContent = 'Non connect\u00e9';
+  if (!$('#multiWarn')) { const d = document.createElement('div'); d.id = 'multiWarn'; d.innerHTML = MULTI; $('.tabs').before(d); }
+  if (err) console.error(err);
+}
+window.__jsOk = true;
+let loaded = false;
+function start() {
+  setTimeout(() => { if (!loaded && ONLINE && !$('#mPw').classList.contains('on')) showMulti(); }, 15000);
+  return load().then(() => { loaded = true; const w = $('#multiWarn'); if (w) w.remove(); })
+    .catch(e => { if (!$('#mPw').classList.contains('on')) { showMulti(e); toast('Erreur : ' + (e.message || e), 6000); } });
+}
+$('#pwGo').onclick = submitPassword;
+$('#pwIn').addEventListener('keydown', e => { if (e.key === 'Enter') submitPassword(); });
+if (ONLINE && !S.pw) askPassword(false); else start();
+</script>
+</body>
+</html>
