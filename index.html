@@ -440,25 +440,60 @@ function matchIdentity(list, id) {
   return null;
 }
 
-function matchInfluencer(list, handle, platform, text) {
-  const h = normHandle(handle);
+function normKey(s) {
+  return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/^@/, '').replace(/[^a-z0-9]/g, '');
+}
+
+function lev(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return 9;
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+
+function infKeys(i) {
+  const ks = [...Object.values(i.handles || {}), i.pseudo].map(normKey).filter(k => k.length >= 3);
+  const parts = String(i.name || '').toLowerCase().split(/\s+/).map(normKey).filter(Boolean);
+  if (parts.length >= 2) { ks.push(parts.join(''), parts.slice().reverse().join('')); }
+  return [...new Set(ks)];
+}
+
+function matchInfluencerEx(list, handle, platform, text) {
+  const h = normHandle(handle), hk = normKey(handle);
   if (h) {
     const exact = list.find(i => i.handles[platform] === h);
-    if (exact) return exact;
-    const any = list.find(i => Object.values(i.handles).includes(h) || normHandle(i.pseudo) === h);
-    if (any) return any;
+    if (exact) return { inf: exact, level: 's\u00fbr', reason: 'compte ' + platform + ' @' + h };
+    const other = list.find(i => Object.values(i.handles).includes(h) || normHandle(i.pseudo) === h);
+    if (other) return { inf: other, level: 's\u00fbr', reason: 'm\u00eame pseudo @' + h };
+  }
+  if (hk.length >= 4) {
+
+    const k1 = list.find(i => infKeys(i).includes(hk));
+    if (k1) return { inf: k1, level: 's\u00fbr', reason: '@' + h + ' \u2248 ' + label(k1) };
+
+    let best = null, score = 0;
+    list.forEach(i => infKeys(i).forEach(k => {
+      let s = 0;
+      if (k.length >= 5 && lev(k, hk) <= (k.length >= 8 ? 2 : 1)) s = 3;
+      else if (k.length >= 5 && (hk.includes(k) || k.includes(hk))) s = 2;
+      if (s > score) { score = s; best = i; }
+    }));
+    if (best) return { inf: best, level: 'probable', reason: '@' + h + ' ressemble \u00e0 ' + label(best) };
   }
   if (text) {
-    const t = String(text).toLowerCase();
+    const t = normKey(text);
     let best = null, len = 0;
-    list.forEach(i => {
-      [...Object.values(i.handles), normHandle(i.pseudo)].forEach(k => {
-        if (k && k.length >= 3 && k.length > len && t.includes(k)) { best = i; len = k.length; }
-      });
-    });
-    return best;
+    list.forEach(i => infKeys(i).forEach(k => { if (k.length >= 4 && k.length > len && t.includes(k)) { best = i; len = k.length; } }));
+    if (best) return { inf: best, level: len >= 6 ? 's\u00fbr' : 'probable', reason: 'nom du fichier' };
   }
   return null;
+}
+
+function matchInfluencer(list, handle, platform, text) {
+  const m = matchInfluencerEx(list, handle, platform, text);
+  return m ? m.inf : null;
 }
 
 const S = { infs: [], videos: [], queue: [], seq: 0, busy: false };
@@ -648,9 +683,9 @@ function addFiles(files) {
   [...files].forEach(f => {
     if (!/^video\x2f/.test(f.type) && !/\.(mp4|mov|m4v|webm|avi|mkv|3gp)$/i.test(f.name)) return;
     const p = parseFileName(f.name, f.lastModified);
-    const inf = matchInfluencer(S.infs, '', p.platform, f.name);
-    const infId = inf ? inf.id : S.lot;
-    const q = { qid: ++S.seq, kind: 'file', file: f, name: f.name, size: f.size, objUrl: URL.createObjectURL(f),
+    const m = matchInfluencerEx(S.infs, '', p.platform, f.name);
+    const infId = m ? m.inf.id : S.lot;
+    const q = { qid: ++S.seq, kind: 'file', match: m || (S.lot ? { level: 'lot', reason: "influenceuse de l'\u00e9tape 1" } : null), file: f, name: f.name, size: f.size, objUrl: URL.createObjectURL(f),
       influencerId: infId, platform: p.platform || defaultPlatform(infId), format: p.format || 'Vid\u00e9o',
       date: ymd(p.date), dateSrc: p.dateSource, campaign: '', status: 'pending', msg: '', pct: 0, stats: {} };
     S.queue.push(q);
@@ -726,9 +761,10 @@ function addLinks(text) {
     const r = parseLink(l);
     if (!r || r.platform === 'Autre') { bad++; return; }
     if (S.queue.some(q => q.kind === 'link' && q.url === r.url)) return;
-    const inf = matchInfluencer(S.infs, r.handle, r.platform, '');
+    const m = matchInfluencerEx(S.infs, r.handle, r.platform, '');
     S.queue.push({ qid: ++S.seq, kind: 'link', url: r.url, name: r.url, postId: r.postId, handle: r.handle,
-      influencerId: inf ? inf.id : S.lot, platform: r.platform, format: r.format, date: ymd(r.date),
+      match: m || (S.lot ? { level: 'lot', reason: "influenceuse de l'\u00e9tape 1" } : null),
+      influencerId: m ? m.inf.id : S.lot, platform: r.platform, format: r.format, date: ymd(r.date),
       dateSrc: r.date ? 'lien' : '', campaign: '', status: 'pending', msg: '', stats: {} });
     added++;
   });
@@ -748,10 +784,10 @@ function liveLink() {
   const prof = parseProfile(v), r = prof ? null : parseLink(v);
   if (prof) { $('#linkLive').innerHTML = `<span class="badge b-${prof.platform}">${prof.platform}<\x2fspan> <span class="hint">Lien de profil @${esc(prof.handle)} \u2192 servira \u00e0 identifier l'influenceuse<\x2fspan>`; return; }
   if (!r || r.platform === 'Autre') { $('#linkLive').innerHTML = '<span class="st warn">Lien non reconnu<\x2fspan>'; return; }
-  const inf = matchInfluencer(S.infs, r.handle, r.platform, '');
+  const mm = matchInfluencerEx(S.infs, r.handle, r.platform, ''), inf = mm && mm.inf;
   $('#linkLive').innerHTML = `<span class="badge b-${r.platform}">${r.platform}<\x2fspan> <span class="chip">${esc(r.format)}<\x2fspan>
     ${r.handle ? `<span class="chip">@${esc(r.handle)}<\x2fspan>` : ''} ${r.date ? `<span class="chip">${fmtDate(ymd(r.date))}<\x2fspan>` : ''}
-    ${inf ? `<span class="st ok">\u2192 ${esc(label(inf))}<\x2fspan>` : ''}`;
+    ${inf ? `<span class="st ${mm.level === 's\u00fbr' ? 'ok' : 'warn'}">${mm.level === 's\u00fbr' ? '\u2192' : '\u2248'} ${esc(label(inf))}<\x2fspan>` : r.handle ? `<span class="st err">@${esc(r.handle)} inconnu<\x2fspan>` : ''}`;
 }
 function submitLinkInput() {
   const v = $('#linkIn').value;
@@ -769,6 +805,32 @@ function embedUrl(q) {
 }
 const Q_STATS = [['views', 'Vues'], ['likes', 'Likes'], ['comments', 'Comm.'], ['shares', 'Partages'], ['saves', 'Enreg.']];
 
+function matchTag(q) {
+  const m = q.match;
+  if (q.status === 'done') return '';
+  if (!q.influencerId) return q.handle
+    ? `<div class="st err">@${esc(q.handle)} inconnu<\x2fdiv><button class="btn sm" data-newinf>+ Cr\u00e9er sa fiche<\x2fbutton>`
+    : '<div class="st err">\u00c0 choisir<\x2fdiv>';
+  if (!m || m.level === 'manuel') return '';
+  if (m.level === 's\u00fbr') return `<div class="st ok" title="${esc(m.reason)}">\u2713 ${esc(m.reason)}<\x2fdiv>`;
+  if (m.level === 'probable') return `<div class="st warn" title="${esc(m.reason)}">\u2248 ${esc(m.reason)} : v\u00e9rifie<\x2fdiv>`;
+  return `<div class="hint">via l'\u00e9tape 1${q.handle ? ' \u00b7 @' + esc(q.handle) + ' sera ajout\u00e9 \u00e0 sa fiche' : ''}<\x2fdiv>`;
+}
+const ACCOUNT_FIELD = { Instagram: 'ig', TikTok: 'tiktok', Facebook: 'fb' };
+const PROFILE_URL = { Instagram: h => 'https:\x2f\x2fwww.instagram.com\x2f' + h, TikTok: h => 'https:\x2f\x2fwww.tiktok.com\x2f@' + h, Facebook: h => 'https:\x2f\x2fwww.facebook.com\x2f' + h };
+
+async function learnAccount(q) {
+  const field = ACCOUNT_FIELD[q.platform], h = normHandle(q.handle);
+  const inf = S.infs.find(i => i.id === q.influencerId);
+  if (!field || !h || !inf || inf.handles[q.platform]) return;
+  try {
+    const upd = await api('updateInfluencer', inf.id, { [field]: PROFILE_URL[q.platform](h) });
+    setInfs(S.infs.map(i => i.id === inf.id ? Object.assign(i, upd) : i));
+    toast('Compte ' + q.platform + ' @' + h + ' ajout\u00e9 \u00e0 la fiche de ' + label(inf));
+    rematchQueue();
+  } catch (e) { }
+}
+
 function renderQueue() {
   $('#queueCard').style.display = S.queue.length ? '' : 'none';
   const pending = S.queue.filter(q => q.status !== 'done').length;
@@ -779,7 +841,7 @@ function renderQueue() {
     const lock = q.status === 'done' || q.status === 'uploading' ? 'disabled' : '';
     const st = { pending: '', uploading: `<span class="st">Envoi ${q.pct || 0}%<\x2fspan><div class="bar"><i style="width:${q.pct || 0}%"><\x2fi><\x2fdiv>`,
       done: '<span class="st ok">\u2713 Rang\u00e9e<\x2fspan>' + (q.pubId ? `<div class="hint" title="Ligne PLANNING">${esc(q.pubId)} \u00b7 ${{ 'li\u00e9': 'pr\u00e9vue \u2192 publi\u00e9e', 'cr\u00e9\u00e9': 'ajout\u00e9e', 'compl\u00e9t\u00e9': 'lien ajout\u00e9' }[q.planMode] || ''}${q.collab ? ' \u00b7 contrat ' + esc(q.collab) : ''}<\x2fdiv>` : ''), dup: '<span class="st warn">D\u00e9j\u00e0 enregistr\u00e9e<\x2fspan>', error: `<span class="st err" title="${esc(q.msg)}">Erreur<\x2fspan>` }[q.status];
-    const who = q.kind === 'link' && q.handle && !q.influencerId ? `<div class="hint">@${esc(q.handle)} inconnu<\x2fdiv>` : '';
+    const who = matchTag(q);
     const nStats = Object.values(q.stats || {}).filter(v => v !== '' && v != null).length;
     const thumb = q.thumb ? `<img class="thumb" src="${q.thumb}" alt="">`
       : q.kind === 'link' ? `<span class="thumb ph b-${esc(q.platform || 'Autre')}">${esc((q.platform || '?').slice(0, 2))}<\x2fspan>` : '<span class="thumb ph">\ud83c\udfac<\x2fspan>';
@@ -824,12 +886,18 @@ $('#qBody').addEventListener('change', async e => {
   const q = S.queue.find(x => x.qid == tr.dataset.q);
   if (k === 'influencerId' && e.target.value === '__new') {
     const inf = await newInfluencer(q.kind === 'link' ? { [q.platform]: q.handle } : {});
-    q.influencerId = inf ? inf.id : ''; renderQueue(); return;
+    q.influencerId = inf ? inf.id : ''; q.match = inf ? { level: 'manuel' } : null; renderQueue(); return;
   }
   q[k] = e.target.value;
+  if (k === 'influencerId') { q.match = q.influencerId ? { level: 'manuel' } : null; renderQueue(); }
   if (q.status === 'error' || q.status === 'dup') { q.status = 'pending'; renderQueue(); }
 });
 $('#qBody').addEventListener('click', e => {
+  if (e.target.hasAttribute('data-newinf')) {
+    const q = S.queue.find(x => x.qid == e.target.closest('tr').dataset.q);
+    newInfluencer({ [q.platform]: q.handle }).then(inf => { if (inf) { q.influencerId = inf.id; q.match = { level: 's\u00fbr', reason: 'nouvelle fiche' }; rematchQueue(); renderQueue(); } });
+    return;
+  }
   if (e.target.hasAttribute('data-open')) {
     const q = S.queue.find(x => x.qid == e.target.closest('tr').dataset.q);
     q.open = !q.open; renderQueue(); return;
@@ -872,6 +940,7 @@ $('#btnSave').onclick = async () => {
       }
       q.status = r.duplicate ? 'dup' : 'done';
       q.pubId = r.pubId || ''; q.planMode = r.planMode || ''; q.collab = r.collab || '';
+      if (q.status === 'done') await learnAccount(q);
       if (q.status === 'done') ok++;
     } catch (err) { q.status = 'error'; q.msg = (err && err.message) || String(err); }
     renderQueue();
@@ -1016,9 +1085,13 @@ $('#btnNewInf').onclick = () => newInfluencer();
 
 S.lot = ''; S.who = null;
 function rematchQueue() {
-  S.queue.filter(q => !q.influencerId && q.status === 'pending').forEach(q => {
-    const m = matchInfluencer(S.infs, q.handle, q.platform, q.kind === 'file' ? q.name : '');
-    q.influencerId = m ? m.id : S.lot;
+
+  S.queue.filter(q => q.status === 'pending' && (!q.influencerId || !q.match || q.match.level === 'lot' || q.match.level === 'probable')).forEach(q => {
+    const m = matchInfluencerEx(S.infs, q.handle, q.platform, q.kind === 'file' ? q.name : '');
+    if (m && !(m.level === 'probable' && q.match && q.match.level === 'lot')) { q.influencerId = m.inf.id; q.match = m; }
+    else if (!q.influencerId || (q.match && q.match.level === 'lot')) {
+      q.influencerId = S.lot; q.match = S.lot ? { level: 'lot', reason: "influenceuse de l'\u00e9tape 1" } : null;
+    }
     if (q.kind === 'file' && !q.platform) q.platform = defaultPlatform(q.influencerId);
   });
 }
