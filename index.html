@@ -58,6 +58,7 @@
   .qx a,#t-plat a{color:var(--teal);font-weight:600;text-decoration:none}
   .embed{width:325px;max-width:100%;height:480px;border:0;border-radius:10px;background:#000}
   .qx td{background:#f7fbfa;padding:14px 8px}
+  a.drive{color:var(--teal);font-weight:600;text-decoration:none;font-size:12.5px;white-space:nowrap}
   .tab.on[data-t=Instagram]{background:var(--ig);border-color:var(--ig)}
   .tab.on[data-t=TikTok]{background:var(--tt);border-color:var(--tt)}
   .tab.on[data-t=Facebook]{background:var(--fb);border-color:var(--fb)}
@@ -214,7 +215,7 @@
     <div class="cards" id="infCards"></div>
   </section>
 
-  <footer>Les fichiers sont rangés dans Drive : Influenceuse / Plateforme / Mois. Les liens sont enregistrés dans l'onglet VIDEOS.</footer>
+  <footer>Drive : un dossier par influenceuse (à son nom), puis Plateforme / Mois. Les liens sont enregistrés dans l'onglet VIDEOS.</footer>
 </div>
 
 <div class="modal" id="mInf"><div class="card">
@@ -500,7 +501,7 @@ const S = { infs: [], videos: [], queue: [], seq: 0, busy: false };
 
 const Mock = (() => {
   const infs = [
-    { id: 'INF-001', name: 'Sara Benali', pseudo: 'sara.style', ig: 'https:\x2f\x2finstagram.com\x2fsara.style', tiktok: 'https:\x2f\x2ftiktok.com\x2f@sarastyle', fb: '' },
+    { id: 'INF-001', folderUrl: '#', name: 'Sara Benali', pseudo: 'sara.style', ig: 'https:\x2f\x2finstagram.com\x2fsara.style', tiktok: 'https:\x2f\x2ftiktok.com\x2f@sarastyle', fb: '' },
     { id: 'INF-002', name: 'Lina Haddad', pseudo: 'lina_beauty', ig: 'https:\x2f\x2finstagram.com\x2flina_beauty', tiktok: 'https:\x2f\x2ftiktok.com\x2f@lina_beauty', fb: 'https:\x2f\x2ffacebook.com\x2flinabeauty' }];
   const videos = [
     { id: 'VID-0001', date: '2026-11-02', influencerId: 'INF-001', influencer: 'sara.style', platform: 'TikTok', format: 'Vid\u00e9o', source: 'Lien', postUrl: 'https:\x2f\x2fwww.tiktok.com\x2f@sarastyle\x2fvideo\x2f7312345678901234567', fileUrl: '', campaign: 'Marque X', views: 48200, likes: 3900, comments: 210, shares: 95, saves: 160 },
@@ -510,7 +511,7 @@ const Mock = (() => {
   let n = 3;
   return {
     getData: () => wait({ influencers: infs, videos, sheetUrl: '#', folderUrl: '#' }),
-    addInfluencer: d => { const i = Object.assign({ id: 'INF-00' + (infs.length + 1) }, d); infs.push(i); return wait(i); },
+    addInfluencer: d => { const i = Object.assign({ id: 'INF-00' + (infs.length + 1), folderUrl: '#' }, d); infs.push(i); return wait(i); },
     updateInfluencer: (id, d) => { const i = infs.find(x => x.id === id); Object.keys(d).forEach(k => { if (!i[k]) i[k] = d[k]; }); return wait(Object.assign({}, i)); },
     prepareUpload: m => wait({ folderId: 'x', fileName: m.date + '_' + m.platform + '.mp4', key: 'k', token: 'mock' }),
     registerVideo: r => { if (r.source === 'Lien' && videos.some(v => v.postUrl === r.postUrl)) return wait({ duplicate: true });
@@ -1013,7 +1014,7 @@ function renderLib() {
         ${v.postUrl ? `<a href="${esc(v.postUrl)}" target="_blank">\ud83d\udd17 Publication<\x2fa>` : ''}
         <button class="btn sm" data-delv="${esc(v.id)}" title="Supprimer">\ud83d\uddd1<\x2fbutton><\x2fdiv>`;
     }).join('');
-    return `<div class="card group"><div class="head"><h3>${esc(list[0].influencer || label(inf))}<\x2fh3><span class="hint">${esc(id)}<\x2fspan>
+    return `<div class="card group"><div class="head"><h3>${esc(list[0].influencer || label(inf))}<\x2fh3><span class="hint">${esc(id)}<\x2fspan>${inf.folderUrl ? `<a class="drive" href="${esc(inf.folderUrl)}" target="_blank">\ud83d\udcc1 Dossier Drive<\x2fa>` : ''}
       <span class="spacer"><\x2fspan>${counts.map(([p, n]) => `<span class="badge b-${p}">${p} \u00b7 ${n}<\x2fspan>`).join(' ')}<\x2fdiv>${rows}<\x2fdiv>`;
   }).join('');
 }
@@ -1035,7 +1036,8 @@ function renderInfs() {
     return `<div class="card icard" data-inf="${esc(i.id)}"><h3>${esc(label(i))}<\x2fh3><div class="id">${esc(i.id)}${i.name && i.pseudo ? ' \u00b7 ' + esc(i.name) : ''}<\x2fdiv>
       <div style="margin-top:8px">${h || '<div class="hint">Aucun compte renseign\u00e9<\x2fdiv>'}<\x2fdiv>
       <div class="counts"><span class="chip">${vids.length} vid\u00e9o(s)<\x2fspan>${counts.map(([p, n]) => `<span class="badge b-${p}">${p} \u00b7 ${n}<\x2fspan>`).join('')}<\x2fdiv>
-      ${last ? `<div class="hint" style="margin-top:8px">Derni\u00e8re : ${fmtDate(last)}<\x2fdiv>` : ''}<\x2fdiv>`;
+      ${last ? `<div class="hint" style="margin-top:8px">Derni\u00e8re : ${fmtDate(last)}<\x2fdiv>` : ''}
+      <div style="margin-top:8px">${i.folderUrl ? `<a class="drive" href="${esc(i.folderUrl)}" target="_blank">\ud83d\udcc1 Dossier Drive<\x2fa>` : ''}<\x2fdiv><\x2fdiv>`;
   }).join('') : '<div class="card empty">Aucune influenceuse. Ajoute-en une.<\x2fdiv>';
 }
 $('#infCards').addEventListener('click', e => {
@@ -1123,7 +1125,7 @@ function renderWho() {
     box.innerHTML = `<div class="who-ok"><div class="row"><h3>\u2713 ${esc(label(inf))}<\x2fh3><span class="hint">${esc(inf.id)}<\x2fspan><span class="spacer"><\x2fspan>
         <button class="btn sm" id="whoChange">Changer<\x2fbutton><\x2fdiv>
       <div class="hint">${esc(inf.name || '')}${inf.phone ? ' \u00b7 ' + esc(inf.phone) : ''}<\x2fdiv><div style="margin:6px 0">${hs}<\x2fdiv>
-      <div class="lot">Les vid\u00e9os ajout\u00e9es maintenant lui seront attribu\u00e9es<\x2fdiv>
+      <div class="lot">Les vid\u00e9os ajout\u00e9es maintenant lui seront attribu\u00e9es<\x2fdiv> ${inf.folderUrl ? `<a class="drive" href="${esc(inf.folderUrl)}" target="_blank">\ud83d\udcc1 Dossier Drive<\x2fa>` : ''}
       ${miss.length ? `<div style="margin-top:10px"><div class="hint">Nouvelles infos trouv\u00e9es dans le message :<\x2fdiv>
         ${miss.map(([k, l, v]) => `<div><b>${l}<\x2fb> : ${esc(v)}<\x2fdiv>`).join('')}
         <button class="btn sm pri" id="whoComplete" style="margin-top:6px">Compl\u00e9ter sa fiche<\x2fbutton><\x2fdiv>` : ''}<\x2fdiv>`;
